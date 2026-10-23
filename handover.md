@@ -1,5 +1,28 @@
 # Itqan Studio Website — Handover
 
+## 2026-10-22: /audit, the AI Opportunity Audit booking page (branch feat/audit-booking, NOT pushed)
+
+Ibrahim asked for the audit booking page from the pivot plan (Notion "Itqan Pivot & Two-Vertical Plan",
+backlog item 7) and chose the full audit type: 60 minutes, a hard cap of 5 per round in the CRM, intake
+questions. Worktree `../itqan-website-audit`, commits a58d358 + ef0215c on origin/main d3cf0a0. The CRM half is
+`itqan-crm-v3` branch feat/audit-booking (b4ce02a). Tracked work: `agent-work/20261022150747_audit_booking_and_playbook.md`.
+
+- New: `/audit`, `/ar/audit` (BookPage topic 'audit'), copy in `src/content/v3/booking-audit.ts` (EN + AR,
+  `bookingCopyFor` lays audit wording over the briefing copy), intake in `validation.ts` (`auditIntakeSchema`,
+  `auditMessage`: answers on one line each), slots `?topic=audit` through route, cache key, client and CRM call.
+- Emails: guest and founders say audit; the cancel link carries `?topic=audit`; rebook goes to /audit.
+- Fails closed: audit times without the CRM's `audit` round answer "paused" (an older CRM ignores the topic).
+- Checks: tsc clean, 276 tests, local end to end against `scripts/mock-crm.mjs` (now supports topic=audit,
+  `MOCK_AUDIT_CAP`). Code review and security review: no CRITICAL or HIGH; mediums fixed except the two
+  product calls below.
+- **Deploy order (Ibrahim's go):** CRM SQL (re-run `scripts/create-booking-scheduling.sql` then
+  `harden-inactive-members.sql` over SSM, `NOTIFY pgrst, 'reload schema';`), push the CRM, then this repo,
+  then open the round: `update booking_settings set audit_round_start = now() where id = 1;`. One deploy at a
+  time; check box memory over SSM first.
+- **Open (his call):** (1) one person with spare emails can fill all 5 places (no email verification);
+  (2) the one-upcoming-booking-per-email limit spans topics, so someone with a briefing cannot also book an audit.
+- The Executive AI Playbook PDF that links here is in `../itqan-playbook/` (not in this repo).
+
 ## 2026-10-11: /book now runs on the CRM (CRM v3 rebuild, workstream W). Deploying 11 Oct evening (Ibrahim's go)
 
 Branch `feat/crm-booking-link` (worktree `itqan-website-crm-link`), local commits only, nothing pushed.
