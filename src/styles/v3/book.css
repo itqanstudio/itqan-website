@@ -39,6 +39,8 @@ html[lang='ar'] .bk-step { font-family: var(--ar); text-transform: none; font-si
 .bk-time:active { transform: scale(0.96); }
 .bk-time[aria-pressed='true'] { background: var(--rose); border-color: var(--rose); color: var(--ink); }
 .bk-empty { color: var(--mute); display: grid; gap: 12px; justify-items: start; padding-block: 24px; }
+.bk-empty p { margin: 0; }
+.bk-places { margin: 0 0 14px; font-size: 14px; font-weight: 500; color: var(--bone); }
 .bk-chosen { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid var(--line2); padding: 14px 16px; margin-bottom: 18px; background: var(--ink); }
 .bk-chosen b { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; display: block; }
 .bk-chosen .bk-step { margin-bottom: 4px; }

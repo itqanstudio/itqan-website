@@ -11,7 +11,8 @@
  * (http://localhost:3101, for the host-cancel callback).
  *
  * Signed routes (same contract as the CRM, REBUILD-SPEC section 8):
- *   GET  /api/integrations/website/slots[?with=<slug>]
+ *   GET  /api/integrations/website/slots[?with=<slug>][&topic=audit]
+ *        (topic=audit: 60-minute calls and a round of MOCK_AUDIT_CAP places, default 5)
  *   POST /api/integrations/website/bookings
  *   POST /api/integrations/website/bookings/cancel
  *   POST /api/integrations/website/bookings/notice-sent
@@ -30,6 +31,9 @@ const SECRET = process.env.ITQAN_BOOKING_SECRET || '';
 const WEBSITE_ORIGIN = process.env.WEBSITE_ORIGIN || 'http://localhost:3101';
 const MAX_BODY = 16_384;
 const SLOT_MINUTES = 30;
+/** The AI Opportunity Audit: its length and the places in the (always open) mock round. */
+const AUDIT_MINUTES = 60;
+const AUDIT_CAP = Number(process.env.MOCK_AUDIT_CAP || 5);
 const DAY = 86_400_000;
 
 if (SECRET.length < MIN_SECRET_LENGTH) {
@@ -74,33 +78,48 @@ function readBody(req) {
   });
 }
 
-function hostSlots(host, now) {
+/** Each host's two-hour weekday window; `minutes` is the call length (the audit's is longer). */
+function hostSlots(host, now, minutes = SLOT_MINUTES) {
   const out = [];
   const today = new Date(now);
   for (let d = 1; d <= 14; d += 1) {
     const day = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + d));
     const weekday = day.getUTCDay();
     if (weekday === 0 || weekday === 6) continue;
-    for (let m = 0; m < 120; m += SLOT_MINUTES) {
+    for (let m = 0; m + minutes <= 120; m += SLOT_MINUTES) {
       const start = day.getTime() + host.utcStartHour * 3_600_000 + m * 60_000;
-      const taken = bookings.some((b) => b.status === 'confirmed' && b.hostSlug === host.slug && Date.parse(b.start) === start);
+      const end = start + minutes * 60_000;
+      const taken = bookings.some(
+        (b) => b.status === 'confirmed' && b.hostSlug === host.slug && Date.parse(b.start) < end && Date.parse(b.end) > start,
+      );
       if (!taken && start > now + DAY) out.push(new Date(start).toISOString());
     }
   }
   return out;
 }
 
-function slotsFor(withSlug, now) {
+function auditRound() {
+  const booked = bookings.filter((b) => b.status === 'confirmed' && b.topic === 'audit').length;
+  const remaining = Math.max(0, AUDIT_CAP - booked);
+  return { open: remaining > 0, cap: AUDIT_CAP, remaining };
+}
+
+function slotsFor(withSlug, now, topic) {
+  const audit = topic === 'audit';
+  const round = audit ? auditRound() : null;
   const hosts = withSlug ? HOSTS.filter((h) => h.slug === withSlug) : HOSTS;
   const byStart = new Map();
-  hosts.forEach((h) => hostSlots(h, now).forEach((s) => byStart.set(s, [...(byStart.get(s) || []), h.slug])));
+  if (!round || round.open) {
+    hosts.forEach((h) => hostSlots(h, now, audit ? AUDIT_MINUTES : SLOT_MINUTES).forEach((s) => byStart.set(s, [...(byStart.get(s) || []), h.slug])));
+  }
   return {
-    slotMinutes: SLOT_MINUTES,
+    slotMinutes: audit ? AUDIT_MINUTES : SLOT_MINUTES,
     timezone: 'Asia/Dubai',
     hosts: hosts.map((h) => ({ slug: h.slug, name: h.name })),
     slots: Array.from(byStart.entries())
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([start, slugs]) => ({ start, hosts: slugs })),
+    ...(round ? { audit: round } : {}),
   };
 }
 
@@ -130,7 +149,7 @@ function createBooking(body, now) {
   if (!body || typeof body !== 'object' || required.some((k) => typeof body[k] !== 'string')) return [400, { ok: false, error: 'invalid' }];
   const email = body.email.toLowerCase();
   if (bookings.some((b) => b.status === 'confirmed' && b.email === email && Date.parse(b.start) > now)) return [429, { ok: false, error: 'limit' }];
-  const free = slotsFor(body.with, now).slots.find((s) => s.start === body.start);
+  const free = slotsFor(body.with, now, body.topic).slots.find((s) => s.start === body.start);
   if (!free) return [409, { ok: false, error: 'unavailable' }];
   const hostSlug = free.hosts
     .map((slug) => HOSTS.find((h) => h.slug === slug))
@@ -141,7 +160,7 @@ function createBooking(body, now) {
     id: randomUUID(),
     hostSlug,
     start: body.start,
-    end: new Date(Date.parse(body.start) + SLOT_MINUTES * 60_000).toISOString(),
+    end: new Date(Date.parse(body.start) + (body.topic === 'audit' ? AUDIT_MINUTES : SLOT_MINUTES) * 60_000).toISOString(),
     name: body.name,
     email,
     company: body.company,
@@ -235,7 +254,9 @@ async function signed(req, res, url, raw) {
     }
   }
   const route = `${req.method} ${url.pathname}`;
-  if (route === 'GET /api/integrations/website/slots') return send(res, 200, { ok: true, data: slotsFor(url.searchParams.get('with') || undefined, now) });
+  if (route === 'GET /api/integrations/website/slots') {
+    return send(res, 200, { ok: true, data: slotsFor(url.searchParams.get('with') || undefined, now, url.searchParams.get('topic') || undefined) });
+  }
   if (route === 'POST /api/integrations/website/bookings') return send(res, ...createBooking(body, now));
   if (route === 'POST /api/integrations/website/bookings/cancel') return send(res, ...cancelBooking(body, now));
   if (route === 'POST /api/integrations/website/bookings/notice-sent') return send(res, ...noticeSent(body));

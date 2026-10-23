@@ -124,6 +124,9 @@ export const slotsDataSchema: z.ZodType<SlotsData> = z.object({
   timezone,
   hosts: z.array(z.object({ slug, name: text(1, 80) })).max(50),
   slots: z.array(z.object({ start: utcIso, hosts: z.array(slug).max(50) })).max(20_000),
+  audit: z
+    .object({ open: z.boolean(), cap: z.number().int().min(1).max(50), remaining: z.number().int().min(0).max(50) })
+    .optional(),
 });
 
 export const createBookingDataSchema: z.ZodType<CreateBookingData, z.ZodTypeDef, unknown> = z.object({

@@ -26,13 +26,14 @@ const inflight = new Map<string, Promise<WidgetSlotsResult>>();
 /** Bumped by forgetSlots: a load that started before it never stores its answer. */
 let generation = 0;
 
-function keyOf(withSlug: string | undefined): string {
-  return withSlug ?? '';
+/** The audit's times (its own call length and round) are cached apart from the briefing's. */
+function keyOf(withSlug: string | undefined, audit: boolean): string {
+  return `${audit ? 'audit|' : ''}${withSlug ?? ''}`;
 }
 
 /** The cached times for this filter while still fresh, else null. Never calls the CRM. */
-export function peekSlots(withSlug: string | undefined, now: number = Date.now()): WidgetSlots | null {
-  const hit = cache.get(keyOf(withSlug));
+export function peekSlots(withSlug: string | undefined, now: number = Date.now(), audit = false): WidgetSlots | null {
+  const hit = cache.get(keyOf(withSlug, audit));
   return hit && now - hit.at < SLOTS_TTL_MS ? hit.value : null;
 }
 
@@ -57,9 +58,10 @@ export function cachedSlots(
   load: () => Promise<CrmResult<SlotsData>>,
   now: number = Date.now(),
   lane: string = 'widget',
+  audit = false,
 ): Promise<WidgetSlotsResult> {
-  const key = keyOf(withSlug);
-  const fresh = peekSlots(withSlug, now);
+  const key = keyOf(withSlug, audit);
+  const fresh = peekSlots(withSlug, now, audit);
   if (fresh) return Promise.resolve({ ok: true, data: fresh });
   const flight = `${lane}|${key}`;
   const pending = inflight.get(flight);
@@ -70,7 +72,7 @@ export function cachedSlots(
     .then((result): WidgetSlotsResult => {
       if (!result.ok) return result;
       const value = toWidgetSlots(result.data);
-      const unknownFilter = key !== '' && value.hosts.length === 0;
+      const unknownFilter = withSlug !== undefined && value.hosts.length === 0;
       if (startedIn === generation && !unknownFilter) {
         cache.delete(key);
         makeRoom();

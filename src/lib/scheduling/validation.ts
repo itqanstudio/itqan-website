@@ -40,24 +40,87 @@ const email = z
 
 const timezone = z.string().max(64).refine(isValidTimeZone, 'Unknown time zone');
 
-/** What the booking widget posts to /api/book. Same limits as the CRM. */
-export const bookingRequestSchema = z.object({
-  start: z.string().datetime({ offset: false }),
-  /** Restricts the booking to one host, from `/book?with=<slug>`. */
-  with: z.string().regex(HOST_SLUG).optional(),
-  name: line(120).pipe(z.string().min(2)),
-  email,
-  company: line(160).pipe(z.string().min(1)),
-  role: line(120).optional().default(''),
-  industry: z.enum(['manufacturing', 'retail', 'fnb', 'other']),
-  message: multiline(2000).optional().default(''),
-  topic: z.enum(['briefing', 'security']).optional().default('briefing'),
-  locale: z.enum(['en', 'ar']),
-  timezone,
-  /** Honeypot: hidden from people, so any value means a script filled the form. */
-  leave_empty: z.string().max(200).optional().default(''),
+/** The AI Opportunity Audit's team sizes, as the intake form offers them. */
+export const TEAM_SIZES = ['1-10', '11-50', '51-200', '200+'] as const;
+export const AUDIT_ANSWER_MAX = 600;
+
+/**
+ * The audit's intake answers. They reach the CRM as the booking's message
+ * (auditMessage), so together they stay inside its 2000 characters.
+ */
+export const auditIntakeSchema = z.object({
+  teamSize: z.enum(TEAM_SIZES),
+  /** Where the team's hours go each week. */
+  hours: multiline(AUDIT_ANSWER_MAX).pipe(z.string().min(3)),
+  /** Their biggest concern about AI (optional). */
+  concern: multiline(AUDIT_ANSWER_MAX).optional().default(''),
 });
+export type AuditIntake = z.infer<typeof auditIntakeSchema>;
+
+/** What the booking widget posts to /api/book. Same limits as the CRM. */
+export const bookingRequestSchema = z
+  .object({
+    start: z.string().datetime({ offset: false }),
+    /** Restricts the booking to one host, from `/book?with=<slug>`. */
+    with: z.string().regex(HOST_SLUG).optional(),
+    name: line(120).pipe(z.string().min(2)),
+    email,
+    company: line(160).pipe(z.string().min(1)),
+    role: line(120).optional().default(''),
+    industry: z.enum(['manufacturing', 'retail', 'fnb', 'other']),
+    message: multiline(2000).optional().default(''),
+    topic: z.enum(['briefing', 'security', 'audit']).optional().default('briefing'),
+    /** Required for an audit, refused for any other topic. */
+    intake: auditIntakeSchema.optional(),
+    locale: z.enum(['en', 'ar']),
+    timezone,
+    /** Honeypot: hidden from people, so any value means a script filled the form. */
+    leave_empty: z.string().max(200).optional().default(''),
+  })
+  .superRefine((value, ctx) => {
+    if (value.topic === 'audit' && !value.intake) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['intake'], message: 'An audit needs the intake answers' });
+    }
+    if (value.topic !== 'audit' && value.intake) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['intake'], message: 'Only an audit takes intake answers' });
+    }
+  });
 export type BookingRequest = z.infer<typeof bookingRequestSchema>;
+
+const TEAM_SIZE_LABEL: Record<AuditIntake['teamSize'], string> = {
+  '1-10': '1 to 10',
+  '11-50': '11 to 50',
+  '51-200': '51 to 200',
+  '200+': 'More than 200',
+};
+
+/**
+ * The intake as the booking's message, in English for the founders (the CRM,
+ * their invite and their email show it). At most 2000 characters: each answer
+ * is capped at AUDIT_ANSWER_MAX.
+ */
+export function auditMessage(intake: AuditIntake): string {
+  return [
+    `Team size: ${TEAM_SIZE_LABEL[intake.teamSize]}`,
+    `Where the hours go: ${oneLine(intake.hours)}`,
+    `Biggest concern about AI: ${oneLine(intake.concern) || '-'}`,
+  ].join('\n');
+}
+
+/**
+ * One answer on one line: every line break (CR, LF, U+0085, U+2028, U+2029)
+ * becomes " / ", so a typed line can never pass for a label or a link line in
+ * the founders' email and invite ("Video call: ...", "Open in the CRM: ...").
+ */
+function oneLine(answer: string): string {
+  return answer.replace(LINE_BREAKS, ' / ').trim();
+}
+
+// CR, LF, U+0085, U+2028 and U+2029, built from code points so this file holds no invisible characters.
+const LINE_BREAKS = new RegExp(
+  `\\s*[\\r\\n${String.fromCodePoint(0x85)}${String.fromCodePoint(0x2028)}${String.fromCodePoint(0x2029)}]+\\s*`,
+  'g',
+);
 
 /**
  * The guest's reason on the cancel page, as plain text: line breaks kept (CRLF

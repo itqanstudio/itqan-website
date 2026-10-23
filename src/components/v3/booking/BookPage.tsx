@@ -1,5 +1,6 @@
 import { headers } from 'next/headers';
-import { bookingCopy, fill, type BookingCopy } from '@/content/v3/booking';
+import { fill, type BookingCopy } from '@/content/v3/booking';
+import { auditCopy, bookingCopyFor } from '@/content/v3/booking-audit';
 import type { Lang } from '@/content/v3/types';
 import { initialSlots } from '@/lib/crm/initial-slots';
 import { ipFromHeaders } from '@/lib/scheduling/http';
@@ -9,7 +10,8 @@ import '@/styles/v3/book.css';
 
 interface BookPageProps {
   lang: Lang;
-  topic: 'briefing' | 'security';
+  /** 'audit' is the AI Opportunity Audit page (/audit): its own copy, length, round and intake. */
+  topic: 'briefing' | 'security' | 'audit';
   /** From `?with=<slug>`, already checked against the slug pattern. */
   withSlug?: string;
 }
@@ -23,9 +25,10 @@ function heading(t: BookingCopy, minutes: number | undefined): Heading {
 }
 
 export async function BookPage({ lang, topic, withSlug }: BookPageProps) {
-  const t = bookingCopy[lang];
+  const t = bookingCopyFor(lang, topic);
+  const audit = topic === 'audit' ? auditCopy[lang] : undefined;
   // The CRM sets the call length; a slow or missing answer leaves the number out and the widget loads the times itself.
-  const initial = await initialSlots(withSlug, ipFromHeaders(headers()));
+  const initial = await initialSlots(withSlug, ipFromHeaders(headers()), Date.now(), topic === 'audit');
   const minutes = initial?.slotMinutes;
   const points = [minutes ? fill(t.pointLength, { n: minutes }) : t.pointNoLength, ...t.points];
   return (
@@ -46,7 +49,7 @@ export async function BookPage({ lang, topic, withSlug }: BookPageProps) {
             ))}
           </ul>
         </div>
-        <BookingWidget t={t} lang={lang} topic={topic} withSlug={withSlug} initial={initial} />
+        <BookingWidget t={t} lang={lang} topic={topic} audit={audit} withSlug={withSlug} initial={initial} />
       </div>
     </section>
   );

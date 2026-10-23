@@ -35,6 +35,19 @@ export interface SlotsData {
   hosts: Array<{ slug: string; name: string }>;
   /** Ascending UTC ISO start times with the hosts free at each. */
   slots: Array<{ start: string; hosts: string[] }>;
+  /**
+   * Only on GET slots?topic=audit: the current round of the AI Opportunity Audit.
+   * slotMinutes then holds the audit's length. Closed (no round) or full: no slots.
+   * A CRM from before it leaves the field out.
+   */
+  audit?: AuditRound;
+}
+
+export interface AuditRound {
+  open: boolean;
+  cap: number;
+  /** Places left in the round, 0 when closed or full. */
+  remaining: number;
 }
 
 export interface CreateBookingRequest {
@@ -48,7 +61,7 @@ export interface CreateBookingRequest {
   role: string;
   industry: "manufacturing" | "retail" | "fnb" | "other";
   message: string;
-  topic: "briefing" | "security";
+  topic: "briefing" | "security" | "audit";
   locale: "en" | "ar";
   /** The visitor's IANA time zone. */
   timezone: string;

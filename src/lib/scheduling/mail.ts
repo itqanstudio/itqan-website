@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { bookingCopy, fill, formatWhen, localHostName } from '@/content/v3/booking';
+import { bookingCopyFor } from '@/content/v3/booking-audit';
 import type { BookingForEmail } from '@/lib/crm/contract';
 import { buildIcs, type IcsMethod } from './ics';
 
@@ -92,7 +93,7 @@ export function meetingLink(b: BookingForEmail): string | undefined {
  * (founders-mail.ts) with the same UID.
  */
 export function bookingIcs(b: BookingForEmail, method: 'PUBLISH' | 'CANCEL'): string {
-  const t = bookingCopy[b.locale].email;
+  const t = bookingCopyFor(b.locale, b.topic).email;
   const host = localHostName(b.host, b.locale);
   const link = meetingLink(b);
   return buildIcs({
@@ -113,12 +114,17 @@ function localePath(b: BookingForEmail): string {
   return b.locale === 'ar' ? '/ar' : '';
 }
 
+/** An audit's links say so, so the cancel page and the rebook page read as the audit. */
+function isAudit(b: BookingForEmail): boolean {
+  return b.topic === 'audit';
+}
+
 function greeting(b: BookingForEmail): string {
   return `${bookingCopy[b.locale].email.hello}${b.locale === 'ar' ? '،' : ','}`;
 }
 
 export async function sendGuestConfirmation(b: BookingForEmail, cancelToken: string): Promise<MailResult> {
-  const t = bookingCopy[b.locale].email;
+  const t = bookingCopyFor(b.locale, b.topic).email;
   const host = localHostName(b.host, b.locale);
   const link = meetingLink(b);
   const text = [
@@ -135,7 +141,7 @@ export async function sendGuestConfirmation(b: BookingForEmail, cancelToken: str
     t.prepare,
     '',
     t.cancelLine,
-    `${SITE_URL}${localePath(b)}/book/cancel/${encodeURIComponent(cancelToken)}`,
+    `${SITE_URL}${localePath(b)}/book/cancel/${encodeURIComponent(cancelToken)}${isAudit(b) ? '?topic=audit' : ''}`,
     '',
     fill(t.signoff, { host }),
   ].join('\n');
@@ -144,7 +150,7 @@ export async function sendGuestConfirmation(b: BookingForEmail, cancelToken: str
 
 /** Static copy only, with the rebook link. `by` says who cancelled. */
 export async function sendGuestCancellation(b: BookingForEmail, by: 'guest' | 'host'): Promise<MailResult> {
-  const t = bookingCopy[b.locale].email;
+  const t = bookingCopyFor(b.locale, b.topic).email;
   const when = formatWhen(b.start, b.guestTimezone, b.locale);
   const text = [
     // No visitor-typed text in mail to the visitor's address (see sendGuestConfirmation).
@@ -153,7 +159,7 @@ export async function sendGuestCancellation(b: BookingForEmail, by: 'guest' | 'h
     `${by === 'guest' ? t.cancelledByYou : t.cancelledByUs} ${when}.`,
     '',
     t.rebook,
-    `${SITE_URL}${localePath(b)}/book`,
+    `${SITE_URL}${localePath(b)}${isAudit(b) ? '/audit' : '/book'}`,
     '',
     fill(t.signoff, { host: localHostName(b.host, b.locale) }),
   ].join('\n');

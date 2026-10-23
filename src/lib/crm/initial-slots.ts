@@ -20,11 +20,17 @@ export function clearInitialSlotsCache(): void {
   forgetSlots();
 }
 
-export async function initialSlots(withSlug: string | undefined, ip: string, now: number = Date.now()): Promise<WidgetSlots | null> {
-  const hit = peekSlots(withSlug, now);
-  if (hit) return hit;
+/** `audit`: the first paint of /audit, with the audit's own length and round. */
+export async function initialSlots(withSlug: string | undefined, ip: string, now: number = Date.now(), audit = false): Promise<WidgetSlots | null> {
+  const hit = peekSlots(withSlug, now, audit);
+  if (hit) return usable(hit, audit);
   if (!rateLimit(`book-page:${ip}`, PER_IP_PER_MINUTE, 60_000).allowed) return null;
 
-  const result = await cachedSlots(withSlug, () => fetchSlots(withSlug, { timeoutMs: PAGE_TIMEOUT_MS }), now, 'page');
-  return result.ok ? result.data : null;
+  const result = await cachedSlots(withSlug, () => fetchSlots(withSlug, { timeoutMs: PAGE_TIMEOUT_MS }, audit), now, 'page', audit);
+  return result.ok ? usable(result.data, audit) : null;
+}
+
+/** Audit times without their round come from a CRM before the audit: none (the widget then shows "paused"). */
+function usable(slots: WidgetSlots, audit: boolean): WidgetSlots | null {
+  return audit && !slots.audit ? null : slots;
 }

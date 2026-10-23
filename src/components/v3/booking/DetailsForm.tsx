@@ -2,6 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import type { BookingCopy } from '@/content/v3/booking';
+import type { AuditCopy } from '@/content/v3/booking-audit';
+
+export type TeamSize = '' | '1-10' | '11-50' | '51-200' | '200+';
 
 export interface Details {
   name: string;
@@ -10,14 +13,34 @@ export interface Details {
   role: string;
   industry: '' | 'manufacturing' | 'retail' | 'fnb' | 'other';
   message: string;
+  /** The audit's intake (only sent for an audit). */
+  teamSize: TeamSize;
+  hours: string;
+  concern: string;
   leave_empty: string;
 }
 
-export const EMPTY_DETAILS: Details = { name: '', email: '', company: '', role: '', industry: '', message: '', leave_empty: '' };
+export const EMPTY_DETAILS: Details = {
+  name: '',
+  email: '',
+  company: '',
+  role: '',
+  industry: '',
+  message: '',
+  teamSize: '',
+  hours: '',
+  concern: '',
+  leave_empty: '',
+};
+
+/** The same cap the server applies to each intake answer (validation.ts AUDIT_ANSWER_MAX). */
+const ANSWER_MAX = 600;
 
 interface DetailsFormProps {
   t: BookingCopy;
   lang: 'en' | 'ar';
+  /** The audit's intake questions; set only on /audit, where they replace the message box. */
+  intake?: AuditCopy['intake'];
   value: Details;
   busy: boolean;
   error: string | null;
@@ -25,32 +48,36 @@ interface DetailsFormProps {
   onSubmit: () => void;
 }
 
-type FieldErrors = Partial<Record<'name' | 'email' | 'company' | 'industry', true>>;
+type FieldErrors = Partial<Record<'name' | 'email' | 'company' | 'industry' | 'teamSize' | 'hours', true>>;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function validateDetails(d: Details): FieldErrors {
+/** `audit`: the intake's team size and hours are required too. */
+export function validateDetails(d: Details, audit = false): FieldErrors {
   const e: FieldErrors = {};
   if (d.name.trim().length < 2) e.name = true;
   if (!EMAIL.test(d.email.trim())) e.email = true;
   if (!d.company.trim()) e.company = true;
   if (!d.industry) e.industry = true;
+  if (audit && !d.teamSize) e.teamSize = true;
+  if (audit && d.hours.trim().length < 3) e.hours = true;
   return e;
 }
 
-export function DetailsForm({ t, lang, value, busy, error, onChange, onSubmit }: DetailsFormProps) {
+export function DetailsForm({ t, lang, intake, value, busy, error, onChange, onSubmit }: DetailsFormProps) {
   const [errors, setErrors] = useState<FieldErrors>({});
   const f = t.fields;
+  const audit = intake !== undefined;
   // After a failed submit, marks clear as soon as a field becomes valid.
   const set = (k: keyof Details) => (v: string) => {
     const next = { ...value, [k]: v };
     onChange(next);
-    if (Object.keys(errors).length > 0) setErrors(validateDetails(next));
+    if (Object.keys(errors).length > 0) setErrors(validateDetails(next, audit));
   };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const found = validateDetails(value);
+    const found = validateDetails(value, audit);
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) {
@@ -100,13 +127,53 @@ export function DetailsForm({ t, lang, value, busy, error, onChange, onSubmit }:
           ))}
         </select>
       </label>
-      <label>
-        <span>
-          {f.message} <em>({f.optional})</em>
-        </span>
-        <textarea id="bk-message" rows={3} maxLength={2000} value={value.message} onChange={(e) => set('message')(e.target.value)} />
-        <small className="bk-hint">{f.messageHint}</small>
-      </label>
+      {intake ? (
+        <>
+          <label>
+            <span>{intake.teamSize}</span>
+            <select id="bk-teamSize" value={value.teamSize} onChange={(e) => set('teamSize')(e.target.value)} required {...invalid('teamSize')}>
+              <option value="" disabled>
+                {t.chooseOne}
+              </option>
+              {(Object.keys(intake.teamSizes) as (keyof AuditCopy['intake']['teamSizes'])[]).map((k) => (
+                <option key={k} value={k}>
+                  {intake.teamSizes[k]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>{intake.hours}</span>
+            <textarea
+              id="bk-hours"
+              rows={3}
+              maxLength={ANSWER_MAX}
+              value={value.hours}
+              onChange={(e) => set('hours')(e.target.value)}
+              required
+              aria-describedby={errors.hours ? 'bk-hours-hint bk-form-err' : 'bk-hours-hint'}
+              {...(errors.hours ? { 'aria-invalid': true } : {})}
+            />
+            <small id="bk-hours-hint" className={errors.hours ? 'bk-err' : 'bk-hint'}>
+              {intake.hoursHint}
+            </small>
+          </label>
+          <label>
+            <span>
+              {intake.concern} <em>({f.optional})</em>
+            </span>
+            <textarea id="bk-concern" rows={2} maxLength={ANSWER_MAX} value={value.concern} onChange={(e) => set('concern')(e.target.value)} />
+          </label>
+        </>
+      ) : (
+        <label>
+          <span>
+            {f.message} <em>({f.optional})</em>
+          </span>
+          <textarea id="bk-message" rows={3} maxLength={2000} value={value.message} onChange={(e) => set('message')(e.target.value)} />
+          <small className="bk-hint">{f.messageHint}</small>
+        </label>
+      )}
       {/* Honeypot: off screen and skipped by keyboard and autofill. */}
       <div className="bk-hp" aria-hidden="true">
         <label>

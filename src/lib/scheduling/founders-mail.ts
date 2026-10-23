@@ -189,8 +189,14 @@ export function shortWhen(iso: string): string {
   }).join(', ');
 }
 
+/** What the founders call this kind of call in subjects, titles and lead lines. */
+function callName(b: BookingForEmail): string {
+  return b.topic === 'audit' ? 'audit' : 'briefing';
+}
+
 function subjectFor(b: BookingForEmail, cancel?: CancelNote): string {
-  const tag = !cancel ? '[briefing]' : cancel.by === 'guest' ? '[briefing cancelled by guest]' : '[briefing cancelled]';
+  const name = callName(b);
+  const tag = !cancel ? `[${name}]` : cancel.by === 'guest' ? `[${name} cancelled by guest]` : `[${name} cancelled]`;
   return plainText(`${tag} ${b.guestName}, ${b.company}, ${shortWhen(b.start)}`);
 }
 
@@ -226,7 +232,7 @@ export function foundersIcs(b: BookingForEmail, organizerEmail: string, cancel?:
     uid: `${b.id}@itqanstudio.com`,
     start: new Date(b.start),
     end: new Date(b.end),
-    summary: calendarText(`Itqan briefing: ${b.guestName}, ${b.company}`),
+    summary: calendarText(`${b.topic === 'audit' ? 'Itqan AI Opportunity Audit' : 'Itqan briefing'}: ${b.guestName}, ${b.company}`),
     description,
     location: link,
     organizerEmail,
@@ -239,8 +245,9 @@ export function foundersIcs(b: BookingForEmail, organizerEmail: string, cancel?:
 
 function leadLine(b: BookingForEmail, to: Founder, cancel?: CancelNote): string {
   const host = to.isHost ? 'You' : hostName(b);
-  if (!cancel) return `New briefing, ${callMinutes(b)} minutes. ${host} ${to.isHost ? 'host' : 'hosts'} it.`;
-  const who = cancel.by === 'guest' ? 'The guest cancelled this briefing.' : 'This briefing was cancelled from the CRM.';
+  const name = callName(b);
+  if (!cancel) return `New ${name}, ${callMinutes(b)} minutes. ${host} ${to.isHost ? 'host' : 'hosts'} it.`;
+  const who = cancel.by === 'guest' ? `The guest cancelled this ${name}.` : `This ${name} was cancelled from the CRM.`;
   return `${who} ${host} ${to.isHost ? 'were' : 'was'} hosting it.`;
 }
 
@@ -262,7 +269,8 @@ function founderText(b: BookingForEmail, to: Founder, cancel?: CancelNote): stri
     `Topic: ${b.topic}`,
     `Language: ${b.locale}`,
     '',
-    'First job for an agent:',
+    // An audit's message is its intake (the labelled answers from /audit).
+    b.topic === 'audit' ? 'Audit intake:' : 'First job for an agent:',
     b.message || '-',
     '',
     ...(link && !cancel ? [`Video call: ${link}`] : []),

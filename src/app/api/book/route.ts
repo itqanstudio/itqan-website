@@ -4,7 +4,7 @@ import { rateLimit } from '@/lib/rate-limit';
 import { createCrmBooking, isCrmDown, isOutcomeUnknown, type CrmFailure } from '@/lib/crm/client';
 import { forgetSlots } from '@/lib/crm/slots-cache';
 import type { CreateBookingRequest } from '@/lib/crm/contract';
-import { bookingRequestSchema, firstIssue } from '@/lib/scheduling/validation';
+import { auditMessage, bookingRequestSchema, firstIssue } from '@/lib/scheduling/validation';
 import { finishInBackground, sendFounderInvites } from '@/lib/scheduling/founders-mail';
 import { bookingIcs, sendGuestConfirmation } from '@/lib/scheduling/mail';
 import { clientIp, ipKey, isAllowedOrigin, json, readJson } from '@/lib/scheduling/http';
@@ -115,7 +115,8 @@ export async function POST(req: NextRequest) {
     company: input.company,
     role: input.role,
     industry: input.industry,
-    message: input.message,
+    // An audit's message is its intake, written here so the founders always read the same labels.
+    message: input.topic === 'audit' && input.intake ? auditMessage(input.intake) : input.message,
     topic: input.topic,
     locale: input.locale,
     timezone: input.timezone,

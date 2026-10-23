@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...bilingual('/', 1.0, 'weekly', lastModified),
     ...bilingual('/book', 0.9, 'monthly', lastModified),
+    ...bilingual('/audit', 0.8, 'monthly', lastModified),
     ...CASE_SLUGS.flatMap((slug) => bilingual(`/work/${slug}`, 0.7, 'monthly', lastModified)),
     ...['/privacy', '/terms', '/cookies'].map((p) => ({ url: `${SITE_URL}${p}`, lastModified, changeFrequency: 'yearly' as const, priority: 0.2 })),
     { url: `${SITE_URL}/support`, lastModified, changeFrequency: 'yearly', priority: 0.3 },

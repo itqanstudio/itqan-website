@@ -6,7 +6,11 @@ import type { WidgetSlots } from '@/lib/crm/widget-slots';
  * typed outcomes, so the component only decides what to show.
  */
 
-export type SlotsLoad = { state: 'ready'; slots: string[]; hosts: WidgetSlots['hosts'] } | { state: 'paused' } | { state: 'error' };
+/** `audit`: the audit's round (open, cap, places left), only with the audit's times. */
+export type SlotsLoad =
+  | { state: 'ready'; slots: string[]; hosts: WidgetSlots['hosts']; audit?: WidgetSlots['audit'] }
+  | { state: 'paused' }
+  | { state: 'error' };
 
 export interface Booked {
   id: string;
@@ -48,7 +52,15 @@ function asSlots(data: unknown): WidgetSlots | null {
   const hosts = Array.isArray(data.hosts)
     ? data.hosts.filter((h): h is { slug: string; name: string } => isRecord(h) && typeof h.slug === 'string' && typeof h.name === 'string')
     : [];
-  return { slots: data.slots, slotMinutes: Number(data.slotMinutes) || 0, timezone: String(data.timezone ?? ''), hosts };
+  const audit = asAudit(data.audit);
+  return { slots: data.slots, slotMinutes: Number(data.slotMinutes) || 0, timezone: String(data.timezone ?? ''), hosts, ...(audit ? { audit } : {}) };
+}
+
+function asAudit(value: unknown): WidgetSlots['audit'] | undefined {
+  if (!isRecord(value)) return undefined;
+  const { open, cap, remaining } = value;
+  if (typeof open !== 'boolean' || !Number.isInteger(cap) || !Number.isInteger(remaining)) return undefined;
+  return { open, cap: Number(cap), remaining: Number(remaining) };
 }
 
 function asBooked(data: unknown): Booked | null {
@@ -59,13 +71,17 @@ function asBooked(data: unknown): Booked | null {
 }
 
 export function slotsReady(data: WidgetSlots): SlotsLoad {
-  return { state: 'ready', slots: data.slots, hosts: data.hosts };
+  return { state: 'ready', slots: data.slots, hosts: data.hosts, ...(data.audit ? { audit: data.audit } : {}) };
 }
 
-/** GET /api/book/slots, narrowed to one host when `withSlug` is set. */
-export async function loadSlots(withSlug: string | undefined, fetcher: Fetcher = fetch): Promise<SlotsLoad> {
+/** GET /api/book/slots, narrowed to one host when `withSlug` is set; the audit's times with `audit`. */
+export async function loadSlots(withSlug: string | undefined, fetcher: Fetcher = fetch, audit = false): Promise<SlotsLoad> {
+  const params = new URLSearchParams();
+  if (withSlug) params.set('with', withSlug);
+  if (audit) params.set('topic', 'audit');
+  const search = params.toString();
   try {
-    const res = await fetcher(`/api/book/slots${withSlug ? `?with=${encodeURIComponent(withSlug)}` : ''}`, { cache: 'no-store' });
+    const res = await fetcher(`/api/book/slots${search ? `?${search}` : ''}`, { cache: 'no-store' });
     const body = await envelope(res);
     const data = res.ok && body.ok === true ? asSlots(body.data) : null;
     if (data) return slotsReady(data);

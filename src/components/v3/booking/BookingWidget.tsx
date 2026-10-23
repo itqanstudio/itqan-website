@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { BookingCopy } from '@/content/v3/booking';
-import { localHostName, splitAt } from '@/content/v3/booking-format';
+import type { AuditCopy } from '@/content/v3/booking-audit';
+import { fill, localHostName, splitAt } from '@/content/v3/booking-format';
 import type { WidgetSlots } from '@/lib/crm/widget-slots';
 import { failureMessage, loadSlots, postBooking, slotsReady, type Booked, type SlotsLoad } from './booking-api';
 import { SlotPicker } from './SlotPicker';
@@ -13,11 +14,19 @@ import { COMMON_ZONES, detectZone, longLabel } from './slots-view';
 interface BookingWidgetProps {
   t: BookingCopy;
   lang: 'en' | 'ar';
-  topic: 'briefing' | 'security';
+  topic: 'briefing' | 'security' | 'audit';
+  /** The audit's own strings (places left, a closed round, the intake); set with topic 'audit'. */
+  audit?: AuditCopy;
   /** Restricts the free times and the booking to one host (`/book?with=<slug>`). */
   withSlug?: string;
   /** Free times fetched while the page rendered; null makes the widget load them itself. */
   initial: WidgetSlots | null;
+}
+
+/** What /api/book takes: the form, plus the intake for an audit (never the intake fields loose). */
+function bookingPayload(details: Details, topic: BookingWidgetProps['topic']): Record<string, unknown> {
+  const { teamSize, hours, concern, ...rest } = details;
+  return topic === 'audit' ? { ...rest, message: '', intake: { teamSize, hours, concern } } : rest;
 }
 
 type Load = { state: 'loading' } | SlotsLoad;
@@ -88,7 +97,7 @@ function DoneView({ t, lang, tz, done }: { t: BookingCopy; lang: 'en' | 'ar'; tz
   );
 }
 
-export function BookingWidget({ t, lang, topic, withSlug, initial }: BookingWidgetProps) {
+export function BookingWidget({ t, lang, topic, audit, withSlug, initial }: BookingWidgetProps) {
   const reduce = useReducedMotion();
   const [load, setLoad] = useState<Load>(initial ? slotsReady(initial) : { state: 'loading' });
   const [tz, setTz] = useState('UTC');
@@ -103,8 +112,8 @@ export function BookingWidget({ t, lang, topic, withSlug, initial }: BookingWidg
 
   const fetchSlots = useCallback(async () => {
     setLoad({ state: 'loading' });
-    setLoad(await loadSlots(withSlug));
-  }, [withSlug]);
+    setLoad(await loadSlots(withSlug, undefined, topic === 'audit'));
+  }, [withSlug, topic]);
 
   // On mount: both inputs are fixed for the life of the widget, so this runs once.
   // Later loads come from Try again or a taken time.
@@ -122,7 +131,14 @@ export function BookingWidget({ t, lang, topic, withSlug, initial }: BookingWidg
     if (!selected) return;
     setBusy(true);
     setError(null);
-    const outcome = await postBooking({ ...details, start: selected, locale: lang, timezone: tz, topic, ...(withSlug ? { with: withSlug } : {}) });
+    const outcome = await postBooking({
+      ...bookingPayload(details, topic),
+      start: selected,
+      locale: lang,
+      timezone: tz,
+      topic,
+      ...(withSlug ? { with: withSlug } : {}),
+    });
     setBusy(false);
     if (outcome.kind === 'booked') {
       setDone({ ...outcome.booked, email: details.email.trim() });
@@ -144,6 +160,9 @@ export function BookingWidget({ t, lang, topic, withSlug, initial }: BookingWidg
     ? { initial: { opacity: 0, y: 0 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: 0 }, transition: FADE }
     : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -8 }, transition: SPRING };
   const onlyHost = withSlug && load.state === 'ready' && load.hosts.length === 1 ? load.hosts[0] : null;
+  // The audit's round: closed or full shows the closed note instead of times; open shows the places left.
+  const round = audit && load.state === 'ready' ? load.audit : undefined;
+  const roundClosed = round !== undefined && !round.open;
 
   return (
     <div className="bk-card">
@@ -178,7 +197,18 @@ export function BookingWidget({ t, lang, topic, withSlug, initial }: BookingWidg
                 </button>
               </div>
             )}
-            {load.state === 'ready' && (
+            {audit && roundClosed && (
+              <div className="bk-empty" role="status">
+                <p>{audit.closed}</p>
+                <p>{audit.closedCta}</p>
+              </div>
+            )}
+            {audit && round && round.open && (
+              <p className="bk-places" aria-live="polite">
+                {fill(audit.placesLeft, { left: round.remaining, cap: round.cap })}
+              </p>
+            )}
+            {load.state === 'ready' && !roundClosed && (
               <SlotPicker
                 t={t}
                 lang={lang}
@@ -206,7 +236,16 @@ export function BookingWidget({ t, lang, topic, withSlug, initial }: BookingWidg
                 {t.back}
               </button>
             </div>
-            <DetailsForm t={t} lang={lang} value={details} busy={busy} error={error} onChange={setDetails} onSubmit={() => void submit()} />
+            <DetailsForm
+              t={t}
+              lang={lang}
+              intake={topic === 'audit' ? audit?.intake : undefined}
+              value={details}
+              busy={busy}
+              error={error}
+              onChange={setDetails}
+              onSubmit={() => void submit()}
+            />
           </motion.div>
         )}
         {step === 'done' && done && (

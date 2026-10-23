@@ -251,8 +251,13 @@ async function call<T>(method: 'GET' | 'POST', path: string, payload: unknown, s
   }
 }
 
-export function fetchSlots(withSlug?: string, opts?: CallOptions): Promise<CrmResult<SlotsData>> {
-  const query = withSlug ? `?with=${encodeURIComponent(withSlug)}` : '';
+/** `audit`: the AI Opportunity Audit's times (its own length and round), `?topic=audit`. */
+export function fetchSlots(withSlug?: string, opts?: CallOptions, audit = false): Promise<CrmResult<SlotsData>> {
+  const params = new URLSearchParams();
+  if (withSlug) params.set('with', withSlug);
+  if (audit) params.set('topic', 'audit');
+  const search = params.toString();
+  const query = search ? `?${search}` : '';
   return call('GET', `${WEBSITE_API}/slots${query}`, undefined, slotsDataSchema, opts);
 }
 
