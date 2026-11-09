@@ -83,7 +83,13 @@ nav.n .sp { flex: 1; }
 .menu-btn .bars { width: 14px; display: grid; gap: 3px; }
 .menu-btn .bars i { display: block; height: 2px; background: currentColor; }
 @media (max-width: 960px) { nav.n .links { display: none; } .menu-btn { display: inline-flex; } }
-@media (max-width: 560px) { nav.n .nav-cta { display: none; } nav.n .wrap { gap: 12px; } }
+nav.n .nav-cta { white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 560px) {
+  nav.n .wrap { gap: 8px; }
+  nav.n .home { font-size: 22px; min-width: 0; }
+  nav.n .nav-cta { padding: 8px 10px; font-size: 13px; }
+  nav.n .lang, nav.n .menu-btn { padding: 8px 9px; font-size: 13px; flex-shrink: 0; }
+}
 .sheet-back { position: fixed; inset: 0; z-index: 60; background: rgba(11, 10, 13, 0.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 .sheet { position: fixed; inset-inline: 0; top: 0; z-index: 61; background: var(--ink2); border-bottom: 1px solid var(--line2); padding: 16px clamp(16px, 4vw, 48px) 28px; display: grid; gap: 20px; max-height: 100dvh; overflow: auto; touch-action: pan-y; }
 .sheet .top { display: flex; align-items: center; justify-content: space-between; }
@@ -291,8 +297,8 @@ footer.f { padding-top: clamp(56px, 7vw, 96px); }
 @media (max-width: 760px) { .fcols { grid-template-columns: 1fr 1fr; } .fcols > :first-child { grid-column: 1 / -1; } }
 .fcols .home { font-size: 30px; color: var(--bone); }
 .fcols .line { color: var(--mute); margin-top: 14px; max-width: 34ch; font-size: 14.5px; }
-.fcols h2 { margin: 0 0 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 400; }
-html[lang='ar'] .fcols h2 { font-family: var(--ar); text-transform: none; }
+.fcols h3 { margin: 0 0 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 400; }
+html[lang='ar'] .fcols h3 { font-family: var(--ar); text-transform: none; }
 .fcols ul { list-style: none; padding: 0; }
 .fcols a { display: block; color: var(--mute); text-decoration: none; font-size: 14.5px; padding: 3px 0; }
 .fcols a:hover { color: var(--bone); }

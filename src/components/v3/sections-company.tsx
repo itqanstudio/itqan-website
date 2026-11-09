@@ -48,7 +48,11 @@ export function Work({ t }: Props) {
           </h2>
           <p className="lead">{s.lead}</p>
         </div>
-        {s.cases.map((c, i) => (
+        <div className="inhouse" data-reveal>
+          <span className="lab">{s.inHouse.label}</span>
+          <p>{s.inHouse.text}</p>
+        </div>
+        {s.cases.map((c) => (
           <article key={c.slug} className="case" data-reveal>
             <div className="im">
               <Image
@@ -58,7 +62,7 @@ export function Work({ t }: Props) {
                 sizes="(max-width: 900px) 100vw, 56vw"
                 style={{ objectPosition: c.imagePosition }}
                 priority={false}
-                loading={i === 0 ? 'eager' : 'lazy'}
+                loading="lazy"
               />
             </div>
             <div className="bd">
@@ -82,10 +86,6 @@ export function Work({ t }: Props) {
             </div>
           </article>
         ))}
-        <div className="inhouse" data-reveal>
-          <span className="lab">{s.inHouse.label}</span>
-          <p>{s.inHouse.text}</p>
-        </div>
         <ul className="also">
           <li className="lab">{s.alsoLabel}</li>
           {s.also.map((a) => (
@@ -155,7 +155,7 @@ export function Cta({ t }: Props) {
           <Rich value={s.title} />
         </h2>
         <p className="lead">{s.lead}</p>
-        <Link className="btn pri" href={bookHref(t)}>
+        <Link className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="bottom">
           {s.button} <Arrow />
         </Link>
         <p className="mail">
@@ -184,7 +184,7 @@ export function Footer({ t }: Props) {
         </div>
         {s.cols.map((col) => (
           <div key={col.title}>
-            <h2>{col.title}</h2>
+            <h3>{col.title}</h3>
             <ul>
               {col.links.map((l) => (
                 <li key={l.label}>
@@ -193,7 +193,12 @@ export function Footer({ t }: Props) {
                       {l.label}
                     </a>
                   ) : (
-                    <a href={l.href}>{l.label}</a>
+                    <a
+                      href={l.href}
+                      {...(/^(\/ar)?\/book(\?|$)/.test(l.href) ? { 'data-umami-event': 'cta-briefing', 'data-umami-event-place': 'footer' } : {})}
+                    >
+                      {l.label}
+                    </a>
                   )}
                 </li>
               ))}

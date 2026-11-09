@@ -29,7 +29,7 @@ export function Hero({ t }: Props) {
           </h1>
           <p className="lead">{h.lead}</p>
           <div className="btns">
-            <Link className="btn pri" href={bookHref(t)}>
+            <Link className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="hero">
               {h.primary} <Arrow />
             </Link>
             <a className="btn" href="#security">
@@ -192,7 +192,7 @@ export function Security({ t }: Props) {
         </div>
         <div className="review">
           <p>{s.review}</p>
-          <Link className="btn" href={bookHref(t, 'security')}>
+          <Link className="btn" href={bookHref(t, 'security')} data-umami-event="cta-briefing" data-umami-event-place="security">
             {s.reviewCta} <Arrow />
           </Link>
         </div>

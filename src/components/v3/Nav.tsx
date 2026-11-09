@@ -93,7 +93,7 @@ export function Nav({ t, lang }: NavProps) {
           <a className="lang" href={other} lang={lang === 'en' ? 'ar' : 'en'} hrefLang={lang === 'en' ? 'ar' : 'en'} aria-label={t.switchLabel}>
             {t.switchTo}
           </a>
-          <Link className="btn pri nav-cta" href={bookHref}>
+          <Link className="btn pri nav-cta" href={bookHref} data-umami-event="cta-briefing" data-umami-event-place="nav">
             {t.cta}
           </Link>
           <button
@@ -163,7 +163,7 @@ export function Nav({ t, lang }: NavProps) {
                 ))}
               </ul>
               <div className="btns">
-                <Link className="btn pri" href={bookHref} onClick={() => setOpen(false)}>
+                <Link className="btn pri" href={bookHref} data-umami-event="cta-briefing" data-umami-event-place="nav" onClick={() => setOpen(false)}>
                   {t.cta}
                 </Link>
                 <a className="btn" href={other} lang={lang === 'en' ? 'ar' : 'en'} hrefLang={lang === 'en' ? 'ar' : 'en'}>
