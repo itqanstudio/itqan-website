@@ -1,4 +1,4 @@
-import { bookingCopy, type BookingCopy } from './booking';
+import { bookingCopy, fill, type BookingCopy } from './booking';
 import type { Lang } from './types';
 
 /*
@@ -13,6 +13,10 @@ export type AuditTopic = 'briefing' | 'security' | 'audit';
 export interface AuditCopy {
   /** "{left} of {cap} places left in this round" */
   placesLeft: string;
+  /** "This round has {cap} places." Shown instead of placesLeft while every place is free. */
+  placesOpen: string;
+  /** The "what happens" list under the lead: before, on the call, after. */
+  whatHappens: { heading: string; steps: readonly [string, string, string] };
   /** The round is full or not open: no times are offered. */
   closed: string;
   closedCta: string;
@@ -113,6 +117,15 @@ const overrides: Record<Lang, Overrides> = {
 export const auditCopy: Record<Lang, AuditCopy> = {
   en: {
     placesLeft: '{left} of {cap} places left in this round',
+    placesOpen: 'This round has {cap} places.',
+    whatHappens: {
+      heading: 'What happens',
+      steps: [
+        'Before: think of one job that eats your team’s hours each week.',
+        'On the call: a video call with an Itqan founder about where the hours go.',
+        'After: a one-page roadmap with your top 3 AI wins, the hours they save and a rough AED value.',
+      ],
+    },
     closed: 'Every place in this round of audits is booked.',
     closedCta: 'Write to hello@itqanstudio.com and we will tell you when the next round opens.',
     intake: {
@@ -126,6 +139,15 @@ export const auditCopy: Record<Lang, AuditCopy> = {
   ar: {
     // Number-neutral, so it reads right for any cap (Arabic plurals change with the number).
     placesLeft: 'الأماكن المتبقية في هذه الجولة: {left} من {cap}',
+    placesOpen: 'في هذه الجولة {cap} أماكن.',
+    whatHappens: {
+      heading: 'ما الذي يحدث',
+      steps: [
+        'قبل المكالمة: فكّر في مهمة واحدة تستهلك ساعات فريقك كل أسبوع.',
+        'في المكالمة: مكالمة فيديو مع أحد مؤسسي إتقان عن المواضع التي يذهب فيها الوقت.',
+        'بعدها: خطة من صفحة واحدة فيها أهم 3 فرص للذكاء الاصطناعي، والساعات التي توفّرها، وقيمة تقريبية بالدرهم.',
+      ],
+    },
     closed: 'حُجزت كل أماكن هذه الجولة من التقييمات.',
     closedCta: 'راسلنا على hello@itqanstudio.com وسنخبرك حين تبدأ الجولة التالية.',
     intake: {
@@ -137,6 +159,11 @@ export const auditCopy: Record<Lang, AuditCopy> = {
     },
   },
 };
+
+/** The places line for an open round: the plain count while every place is free, else the places left. */
+export function placesLine(copy: AuditCopy, left: number, cap: number): string {
+  return fill(left === cap ? copy.placesOpen : copy.placesLeft, { left, cap });
+}
 
 /** The booking copy for a topic: the audit's wording over the briefing's, any other topic unchanged. */
 export function bookingCopyFor(lang: Lang, topic: string): BookingCopy {

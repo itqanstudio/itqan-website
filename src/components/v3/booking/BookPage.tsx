@@ -42,6 +42,16 @@ export async function BookPage({ lang, topic, withSlug }: BookPageProps) {
             <Rich value={heading(t, minutes)} />
           </h1>
           <p className="lead">{t.lead}</p>
+          {audit && (
+            <div className="bk-what">
+              <h2>{audit.whatHappens.heading}</h2>
+              <ol>
+                {audit.whatHappens.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </div>
+          )}
           {topic === 'security' && <p className="bk-sec">{t.securityLead}</p>}
           <ul className="meta">
             {points.map((p) => (

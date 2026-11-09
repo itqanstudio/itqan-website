@@ -71,7 +71,7 @@ export function SlotPicker({ t, lang, slots, tz, selected, notice, onPick }: Slo
       )}
       <div className="bk-times">
         {day.slots.map((s) => (
-          <button key={s} type="button" className="bk-time" aria-pressed={s === selected} onClick={() => onPick(s)}>
+          <button key={s} type="button" className="bk-time" data-umami-event="slot-picked" aria-pressed={s === selected} onClick={() => onPick(s)}>
             {timeLabel(s, tz, lang)}
           </button>
         ))}

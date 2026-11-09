@@ -58,6 +58,9 @@ export interface BookingCopy {
     calendar: string;
     emailFailed: string;
     home: string;
+    /** Two next-step lines under the booked time. */
+    nextInbox: string;
+    nextBring: string;
   };
   cancel: {
     metaTitle: string;
@@ -166,6 +169,8 @@ export const bookingCopy: Record<Lang, BookingCopy> = {
       emailFailed:
         'Your time is held, but our confirmation email did not go out. Save the calendar file below, and write to hello@itqanstudio.com if you need to move or cancel it.',
       home: 'Back to the site',
+      nextInbox: 'Check your inbox for the confirmation and the calendar file.',
+      nextBring: 'Bring one job your team repeats every week. We start there.',
     },
     cancel: {
       metaTitle: 'Cancel a briefing',
@@ -267,6 +272,8 @@ export const bookingCopy: Record<Lang, BookingCopy> = {
       emailFailed:
         'موعدك محجوز، لكن رسالة التأكيد لم تُرسل. احفظ ملف التقويم أدناه، وراسلنا على hello@itqanstudio.com إن احتجت إلى تغيير الموعد أو إلغائه.',
       home: 'العودة إلى الموقع',
+      nextInbox: 'ستصلك رسالة التأكيد وملف التقويم على بريدك.',
+      nextBring: 'أحضر مهمة واحدة يكررها فريقك كل أسبوع. نبدأ منها.',
     },
     cancel: {
       metaTitle: 'إلغاء جلسة تعريفية',

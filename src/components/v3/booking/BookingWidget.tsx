@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { BookingCopy } from '@/content/v3/booking';
-import type { AuditCopy } from '@/content/v3/booking-audit';
-import { fill, localHostName, splitAt } from '@/content/v3/booking-format';
+import { placesLine, type AuditCopy } from '@/content/v3/booking-audit';
+import { localHostName, splitAt } from '@/content/v3/booking-format';
 import type { WidgetSlots } from '@/lib/crm/widget-slots';
 import { failureMessage, loadSlots, postBooking, slotsReady, type Booked, type SlotsLoad } from './booking-api';
 import { SlotPicker } from './SlotPicker';
@@ -53,17 +53,32 @@ function WithName({ template, name }: { template: string; name: string }) {
  * confirmation email attaches (same UID, host as organizer, full text and
  * link), so a calendar keeps one matching event.
  */
-function downloadIcs(ics: string): void {
+function downloadIcs(ics: string, filename: string): void {
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'itqan-briefing.ics';
+  a.download = filename;
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function DoneView({ t, lang, tz, done }: { t: BookingCopy; lang: 'en' | 'ar'; tz: string; done: Done }) {
+/** Counts the booked screen once in Umami. Blocked or not loaded: nothing happens, nothing throws. */
+function trackBookingDone(kind: 'briefing' | 'audit'): void {
+  try {
+    const umami = (window as unknown as { umami?: { track?: (name: string, data?: Record<string, string>) => void } }).umami;
+    umami?.track?.('booking-done', { kind });
+  } catch {
+    // Analytics must never reach the visitor.
+  }
+}
+
+function DoneView({ t, lang, tz, done, topic }: { t: BookingCopy; lang: 'en' | 'ar'; tz: string; done: Done; topic: BookingWidgetProps['topic'] }) {
   const ics = done.ics;
+  const kind = topic === 'audit' ? 'audit' : 'briefing';
+  const icsName = kind === 'audit' ? 'itqan-ai-opportunity-audit.ics' : 'itqan-briefing.ics';
+  useEffect(() => {
+    trackBookingDone(kind);
+  }, [kind]);
   return (
     <>
       <h2>{t.done.title}</h2>
@@ -83,9 +98,11 @@ function DoneView({ t, lang, tz, done }: { t: BookingCopy; lang: 'en' | 'ar'; tz
           {t.done.emailFailed}
         </p>
       )}
+      <p>{t.done.nextInbox}</p>
+      <p>{t.done.nextBring}</p>
       <div className="btns">
         {ics && (
-          <button type="button" className="btn pri" onClick={() => downloadIcs(ics)}>
+          <button type="button" className="btn pri" onClick={() => downloadIcs(ics, icsName)}>
             {t.done.calendar}
           </button>
         )}
@@ -205,7 +222,7 @@ export function BookingWidget({ t, lang, topic, audit, withSlug, initial }: Book
             )}
             {audit && round && round.open && (
               <p className="bk-places" aria-live="polite">
-                {fill(audit.placesLeft, { left: round.remaining, cap: round.cap })}
+                {placesLine(audit, round.remaining, round.cap)}
               </p>
             )}
             {load.state === 'ready' && !roundClosed && (
@@ -250,7 +267,7 @@ export function BookingWidget({ t, lang, topic, audit, withSlug, initial }: Book
         )}
         {step === 'done' && done && (
           <motion.div key="done" className="bk-done" {...motionProps} aria-live="polite">
-            <DoneView t={t} lang={lang} tz={tz} done={done} />
+            <DoneView t={t} lang={lang} tz={tz} done={done} topic={topic} />
           </motion.div>
         )}
       </AnimatePresence>
