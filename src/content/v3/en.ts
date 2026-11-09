@@ -35,7 +35,7 @@ export const en: SiteDict = {
   hero: {
     kicker: 'Private AI · Manufacturing · Retail · Food and beverage',
     title: ['Private AI for the companies that ', 'make, move and sell.'],
-    lead: 'Itqan builds AI agents for operations, supply chain and customer teams, and runs them inside your own cloud account. The data stays in your region. A person on your team approves anything an agent sends.',
+    lead: 'Itqan builds AI agents that read supplier email, answer store questions and draft catering quotes. They run inside your own cloud account, the data stays in your region, and a person on your team approves anything an agent sends.',
     primary: 'Book a 30-minute briefing',
     secondary: 'How we handle your data',
     meta: ['Your cloud', 'Your region', 'Your keys'],
@@ -147,7 +147,7 @@ export const en: SiteDict = {
     tiles: [
       { icon: 'message-processing', title: 'Agents and workflows', body: 'Agents that read the inbox, draft the order, answer the store and file the report. A person approves what goes out.' },
       { icon: 'file-flash', title: 'Search over your documents', body: 'Procedures, specs, contracts and past orders, answered in plain language with a link to the page.' },
-      { icon: 'server', title: 'Private models', body: 'Open-weight models tuned on your records and hosted in your region, for when a general model is not good enough or not allowed.' },
+      { icon: 'server', title: 'Private models', body: 'AI models that run on your own servers, tuned on your records and hosted in your region, for when a general model is not good enough or not allowed.' },
       { icon: 'sliders', title: 'Running it', body: 'Weekly test runs, model upgrades, a monthly cost ceiling and a written note on the fifth of each month.' },
     ],
   },
@@ -169,14 +169,14 @@ export const en: SiteDict = {
       { icon: 'server', title: 'Your cloud account', body: 'We deploy in your AWS, Azure or Google Cloud account. You hold the keys, the code and the logs.' },
       { icon: 'map', title: 'Your region', body: 'Processing in the UAE or the EU when the model allows it. When it does not, we tell you in writing before we start.' },
       { icon: 'lock', title: 'No training on your data', body: 'We only use providers and settings that keep your content out of model training.' },
-      { icon: 'card-id', title: 'Access by role', body: 'Single sign-on and roles. A store manager sees store documents, not payroll.' },
+      { icon: 'card-id', title: 'Access by role', body: 'One company login and roles. A store manager sees store documents, not payroll.' },
       { icon: 'analytics', title: 'An audit trail', body: 'Every agent action, source and approval is logged, and you can export it.' },
       { icon: 'users', title: 'A person approves', body: 'Anything that leaves the company goes past a person first.' },
-      { icon: 'shield', title: 'Attacked before launch', body: 'We test every agent for prompt injection and data leaks before go-live, then rerun the tests every week.' },
+      { icon: 'shield', title: 'Attacked before launch', body: 'Before go-live we try to trick every agent into leaking data or obeying instructions planted in a document or an email. Then we rerun the tests every week.' },
       { icon: 'message-processing', title: 'It says it is AI', body: 'When a customer talks to an agent, the agent says so. Article 50 of the EU AI Act requires this from 2 August 2026.' },
     ],
     review: 'For your security review we send the architecture, the data-flow diagram, a data processing agreement and our list of controls.',
-    reviewCta: 'Request the security pack',
+    reviewCta: 'Book a security review call',
   },
   how: {
     kicker: 'How we work',
@@ -184,14 +184,14 @@ export const en: SiteDict = {
     steps: [
       { n: '01', title: 'Briefing', body: 'Thirty minutes with your leadership. We ask where the hours go and what AI should never touch.', meta: '30 minutes · free' },
       { n: '02', title: 'AI Map', body: 'We pick the three jobs an agent should take first, and write down the hours each returns, the data each needs and the risks.', meta: '1 week · $750' },
-      { n: '03', title: 'Pilot', body: 'One agent on one workflow in your cloud, with a test set and a person approving every output.', meta: '3 weeks · fixed price, set in the map' },
+      { n: '03', title: 'Pilot', body: 'One agent on one workflow in your cloud, checked against a written set of test cases, with a person approving every output.', meta: '3 weeks · fixed price, set in the map' },
       { n: '04', title: 'Run', body: 'More agents, private models where they pay off, and a written note on the fifth of each month.', meta: 'Monthly · 30 days notice' },
     ],
   },
   work: {
     kicker: 'Work',
     title: ['Two products we helped build, ', 'with the numbers.'],
-    lead: 'Before AI we built software, and the same release discipline carries over. Our AI case studies go up as each client signs them off.',
+    lead: 'The release discipline behind both carries into every agent we build: tests before every release and a person signing off. Our AI case studies go up as each client signs them off.',
     read: 'Read the case',
     cases: [
       {
@@ -292,7 +292,7 @@ export const en: SiteDict = {
         title: 'Trust',
         links: [
           { href: '/#security', label: 'Security' },
-          { href: '/book?topic=security', label: 'Security pack' },
+          { href: '/book?topic=security', label: 'Security review call' },
           { href: '/privacy', label: 'Privacy' },
         ],
       },
