@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import type { SiteDict } from '@/content/v3/types';
-import { jsonLdString, organizationLd } from '@/lib/v3/seo';
+import { jsonLdString, siteGraphLd } from '@/lib/v3/seo';
 import { UmamiAnalytics } from '@/components/providers/UmamiAnalytics';
 import { Nav } from './Nav';
 import { Footer } from './sections-company';
@@ -29,7 +29,7 @@ export function SiteShell({ t, fontClass = '', children }: SiteShellProps) {
         <Footer t={t} />
         <Reveal />
         <UmamiAnalytics />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(organizationLd(t.lang)) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(siteGraphLd(t)) }} />
       </body>
     </html>
   );

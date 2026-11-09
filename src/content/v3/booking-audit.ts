@@ -39,7 +39,7 @@ type Overrides = Pick<BookingCopy, 'metaTitle' | 'metaDescription' | 'kicker' | 
 const overrides: Record<Lang, Overrides> = {
   en: {
     metaTitle: 'Book your free AI Opportunity Audit',
-    metaDescription: 'A free video call with Itqan about where AI saves your company time, followed by a one-page roadmap: your top 3 AI wins, the hours they save and a rough AED value.',
+    metaDescription: 'A free video call with Itqan on where AI saves your company time, then a one-page roadmap: your top 3 AI wins, the hours they save and a rough AED value.',
     kicker: 'AI Opportunity Audit',
     // U+2011 non-breaking hyphen keeps "60-minute" on one line in the large heading.
     title: ['Book your free ', '{n}‑minute AI Opportunity Audit.'],
@@ -77,7 +77,7 @@ const overrides: Record<Lang, Overrides> = {
   },
   ar: {
     metaTitle: 'احجز تقييم فرص الذكاء الاصطناعي مجاناً',
-    metaDescription: 'مكالمة فيديو مجانية مع إتقان عن المواضع التي يوفّر فيها الذكاء الاصطناعي وقت شركتك، تليها خطة من صفحة واحدة: أهم 3 فرص، والساعات التي توفّرها، وقيمة تقريبية بالدرهم.',
+    metaDescription: 'مكالمة فيديو مجانية مع إتقان عن مواضع توفير الذكاء الاصطناعي لوقت شركتك، ثم خطة من صفحة واحدة: أهم 3 فرص، وساعاتها الموفَّرة، وقيمة تقريبية بالدرهم.',
     kicker: 'تقييم فرص الذكاء الاصطناعي',
     title: ['احجز تقييمك المجاني ', 'لفرص الذكاء الاصطناعي، ومدته {n} دقيقة.'],
     titleNoLength: ['احجز تقييمك المجاني ', 'لفرص الذكاء الاصطناعي.'],

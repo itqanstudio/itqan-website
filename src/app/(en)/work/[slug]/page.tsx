@@ -13,7 +13,8 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   if (!isCaseSlug(params.slug)) return {};
   const c = en.cases[params.slug];
-  return pageMeta({ lang: 'en', title: c.metaTitle, description: c.metaDescription, enPath: `/work/${c.slug}` });
+  const cover = en.work.cases.find((w) => w.slug === c.slug)?.image;
+  return pageMeta({ lang: 'en', title: c.metaTitle, description: c.metaDescription, enPath: `/work/${c.slug}`, ogType: 'article', image: cover });
 }
 
 export default function Page({ params }: { params: { slug: string } }) {

@@ -4,6 +4,7 @@ import type { CaseDetail, SiteDict } from '@/content/v3/types';
 import { Arrow, Rich } from './brand';
 import { Quote, Stats } from './sections-company';
 import { bookHref } from './sections';
+import { caseBreadcrumbLd, jsonLdString } from '@/lib/v3/seo';
 
 export const CASE_SLUGS = ['millow', 'nexilink'] as const;
 export type CaseSlug = (typeof CASE_SLUGS)[number];
@@ -16,8 +17,10 @@ export function CasePage({ t, c }: { t: SiteDict; c: CaseDetail }) {
   const prefix = t.lang === 'en' ? '' : '/ar';
   const nextSlug = CASE_SLUGS[(CASE_SLUGS.indexOf(c.slug) + 1) % CASE_SLUGS.length];
   const next = t.cases[nextSlug];
+  const name = t.work.cases.find((w) => w.slug === c.slug)?.title ?? c.slug;
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(caseBreadcrumbLd(t.lang, c.slug, name)) }} />
       <div className="wrap crumbs">
         <a href={prefix ? `${prefix}#work` : '/#work'}>
           <span className="arr" style={{ transform: t.dir === 'rtl' ? 'none' : 'scaleX(-1)' }} aria-hidden="true">

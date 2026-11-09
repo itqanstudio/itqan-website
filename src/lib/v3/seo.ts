@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import type { Lang } from '@/content/v3/types';
+import type { Lang, SiteDict } from '@/content/v3/types';
+import { breadcrumbLd } from '@/lib/seo';
 
 export const SITE_URL = 'https://itqanstudio.com';
 export const STUDIO_EMAIL = 'ibrahim@itqanstudio.com';
@@ -46,25 +47,36 @@ interface PageMetaInput {
   bilingual?: boolean;
   /** Use the title as is, without the " · Itqan" template. */
   absoluteTitle?: boolean;
+  /** og:type; case studies are articles. */
+  ogType?: 'website' | 'article';
+  /** Site-relative share image; defaults to the shared card for the language. */
+  image?: string;
 }
 
-export function pageMeta({ lang, title, description, enPath, bilingual = true, absoluteTitle = false }: PageMetaInput): Metadata {
+/** The suffix baseMetadata's title template adds, so og:title reads like the tab. */
+const TITLE_SUFFIX: Record<Lang, string> = { en: ' · Itqan', ar: ' · إتقان' };
+const SITE_NAME: Record<Lang, string> = { en: 'Itqan', ar: 'إتقان' };
+
+export function pageMeta({ lang, title, description, enPath, bilingual = true, absoluteTitle = false, ogType = 'website', image: customImage }: PageMetaInput): Metadata {
   const path = lang === 'en' ? enPath : counterpartPath(enPath, 'en');
-  const image = OG_IMAGE[lang];
+  const image = customImage ?? OG_IMAGE[lang];
+  const shareTitle = absoluteTitle ? title : `${title}${TITLE_SUFFIX[lang]}`;
+  // A custom image has its own size, so no dimensions are declared for it.
+  const ogImage = customImage ? { url: image, alt: shareTitle } : { url: image, width: 1200, height: 630, alt: shareTitle };
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: bilingual ? bilingualAlternates(enPath, lang) : { canonical: path },
     openGraph: {
-      type: 'website',
+      type: ogType,
       url: `${SITE_URL}${path}`,
-      siteName: 'Itqan',
+      siteName: SITE_NAME[lang],
       locale: lang === 'en' ? 'en_AE' : 'ar_AE',
-      title,
+      title: shareTitle,
       description,
-      images: [{ url: image, width: 1200, height: 630, alt: title }],
+      images: [ogImage],
     },
-    twitter: { card: 'summary_large_image', title, description, images: [image] },
+    twitter: { card: 'summary_large_image', title: shareTitle, description, images: [image] },
   };
 }
 
@@ -88,11 +100,13 @@ export function baseMetadata(lang: Lang): Metadata {
 }
 
 /** Organization JSON-LD for the v3 site. Facts only: names, places and public profiles. */
-export function organizationLd(lang: Lang): Record<string, unknown> {
+export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+
+function organizationNode(lang: Lang): Record<string, unknown> {
   return {
-    '@context': 'https://schema.org',
     '@type': 'Organization',
-    '@id': `${SITE_URL}/#organization`,
+    '@id': ORGANIZATION_ID,
     name: lang === 'en' ? 'Itqan' : 'إتقان',
     alternateName: ['Itqan Studio', 'إتقان'],
     legalName: 'Itqan Studio FZ-LLC',
@@ -107,12 +121,60 @@ export function organizationLd(lang: Lang): Record<string, unknown> {
       { '@type': 'Place', name: 'Gothenburg, Sweden' },
     ],
     founder: [
-      { '@type': 'Person', name: 'Ibrahim Shareef', jobTitle: 'Founder and CEO' },
-      { '@type': 'Person', name: 'Bisma Aslam', jobTitle: 'Co-founder' },
+      { '@type': 'Person', '@id': 'https://shareefi.co/#person', name: 'Ibrahim Shareef', url: 'https://shareefi.co', jobTitle: 'Founder and CEO' },
+      { '@type': 'Person', '@id': `${SITE_URL}/#cofounder`, name: 'Bisma Aslam', jobTitle: 'Co-founder' },
+    ],
+    areaServed: [
+      { '@type': 'Country', name: 'United Arab Emirates' },
+      { '@type': 'Country', name: 'Sweden' },
     ],
     knowsLanguage: ['ar', 'en', 'sv'],
     sameAs: ['https://www.linkedin.com/company/110338926/', 'https://www.instagram.com/madebyitqan/'],
   };
+}
+
+/**
+ * One @graph for the main site: the website, the organization and one Service per
+ * "What we build" tile. Facts only: no prices, ratings or reviews.
+ */
+export function siteGraphLd(t: SiteDict): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': WEBSITE_ID,
+        url: SITE_URL,
+        name: 'Itqan',
+        inLanguage: ['en', 'ar'],
+        publisher: { '@id': ORGANIZATION_ID },
+      },
+      organizationNode(t.lang),
+      ...t.build.tiles.map((tile) => ({
+        '@type': 'Service',
+        name: tile.title,
+        description: tile.body,
+        inLanguage: t.lang,
+        provider: { '@id': ORGANIZATION_ID },
+      })),
+    ],
+  };
+}
+
+const CRUMB_LABELS: Record<Lang, { home: string; work: string }> = {
+  en: { home: 'Home', work: 'Work' },
+  ar: { home: 'الرئيسية', work: 'أعمالنا' },
+};
+
+/** Home > Work > the case, with the language's own paths. */
+export function caseBreadcrumbLd(lang: Lang, slug: string, name: string): Record<string, unknown> {
+  const prefix = lang === 'en' ? '' : '/ar';
+  const labels = CRUMB_LABELS[lang];
+  return breadcrumbLd([
+    { name: labels.home, path: lang === 'en' ? '/' : '/ar' },
+    { name: labels.work, path: lang === 'en' ? '/#work' : '/ar#work' },
+    { name, path: `${prefix}/work/${slug}` },
+  ]);
 }
 
 /** Escape a JSON-LD payload for safe inlining in a script tag. */

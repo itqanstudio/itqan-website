@@ -107,7 +107,7 @@ export interface BookingCopy {
 
 export const bookingCopy: Record<Lang, BookingCopy> = {
   en: {
-    metaTitle: 'Book a briefing',
+    metaTitle: 'Book a free 30-minute AI briefing',
     metaDescription: 'Pick a time for a free video briefing with Itqan about AI in manufacturing, retail or food and beverage.',
     kicker: 'Executive briefing',
     // U+2011 non-breaking hyphen keeps "30-minute" on one line in the large heading.
@@ -211,7 +211,7 @@ export const bookingCopy: Record<Lang, BookingCopy> = {
     },
   },
   ar: {
-    metaTitle: 'احجز جلسة تعريفية',
+    metaTitle: 'احجز جلسة تعريفية مجانية عن الذكاء الاصطناعي',
     metaDescription: 'اختر موعداً لجلسة تعريفية مجانية عبر الفيديو مع إتقان عن الذكاء الاصطناعي في التصنيع أو التجزئة أو الأغذية والمشروبات.',
     kicker: 'جلسة تعريفية للإدارة',
     title: ['اختر موعداً لجلسة تعريفية ', 'مدتها {n} دقيقة.'],

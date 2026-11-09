@@ -1,5 +1,5 @@
 import type { SiteDict } from '@/content/v3/types';
-import { jsonLdString } from '@/lib/v3/seo';
+import { SITE_URL, WEBSITE_ID, jsonLdString } from '@/lib/v3/seo';
 import { Build, Faq, Hero, How, Industries, RunSection, Security, Strip } from './sections';
 import { Company, Cta, Work } from './sections-company';
 
@@ -8,6 +8,8 @@ export function HomePage({ t }: { t: SiteDict }) {
   const faqLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    '@id': t.lang === 'en' ? `${SITE_URL}/#faq` : `${SITE_URL}/ar#faq`,
+    isPartOf: { '@id': WEBSITE_ID },
     inLanguage: t.lang,
     mainEntity: t.faq.items.map((f) => ({
       '@type': 'Question',

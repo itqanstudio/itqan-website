@@ -14,7 +14,7 @@ export const en: SiteDict = {
   meta: {
     title: 'Itqan. Private AI for manufacturing, retail and food and beverage',
     description:
-      'Itqan builds AI agents for operations, supply chain and customer teams and runs them inside your own cloud account. Your data stays in your region. Dubai and Gothenburg.',
+      'Itqan builds AI agents for operations, supply chain and customer teams in manufacturing, retail and food and beverage, run inside your own cloud account.',
   },
   nav: {
     home: 'Itqan, home',
@@ -314,7 +314,7 @@ export const en: SiteDict = {
   cases: {
     millow: {
       slug: 'millow',
-      metaTitle: 'Millow case study',
+      metaTitle: 'Millow case study: a two-language website released every week',
       metaDescription:
         'How Itqan works as the design partner on Millow’s two-language website: 56 design rounds, 113 browser tests and 575 unit tests behind weekly releases.',
       kicker: 'Case · Food producer · Gothenburg, Sweden',
@@ -358,9 +358,9 @@ export const en: SiteDict = {
     },
     nexilink: {
       slug: 'nexilink',
-      metaTitle: 'Nexilink case study',
+      metaTitle: 'Nexilink case study: a product built in three weeks',
       metaDescription:
-        'How Itqan helped build Nexilink, onboarding and training software for Swedish welfare services: brand, research and product design in three weeks, first place at the 2024 investor competition.',
+        'How Itqan helped build Nexilink, onboarding software for Swedish welfare services: brand, research and product design in three weeks.',
       kicker: 'Case · Onboarding and training software · Sweden',
       title: ['Nexilink: a product built in ', 'three weeks.'],
       lead: 'Nexilink gives Swedish municipalities digital onboarding and training on real situations, so new staff in welfare services find their role faster. We helped build the product.',

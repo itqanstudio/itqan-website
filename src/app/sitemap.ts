@@ -11,11 +11,14 @@ type Entry = MetadataRoute.Sitemap[number];
  * only honours lastmod when it is consistently accurate.
  */
 const CONTENT_UPDATED = '2026-10-08';
+/** Pages the 10 Nov 2026 clarity and SEO pass changed. */
+const CLARITY_PASS = '2026-11-10';
 
 /** A page that exists in English and Arabic, listed once per language with hreflang alternates. */
 function bilingual(enPath: string, priority: number, changeFrequency: Entry['changeFrequency'], lastModified: string): Entry[] {
   const arPath = enPath === '/' ? '/ar' : `/ar${enPath}`;
-  const languages = { en: `${SITE_URL}${enPath === '/' ? '' : enPath}`, ar: `${SITE_URL}${arPath}` };
+  const en = `${SITE_URL}${enPath === '/' ? '' : enPath}`;
+  const languages = { en, ar: `${SITE_URL}${arPath}`, 'x-default': en };
   return [
     { url: languages.en, lastModified, changeFrequency, priority, alternates: { languages } },
     { url: languages.ar, lastModified, changeFrequency, priority, alternates: { languages } },
@@ -25,21 +28,20 @@ function bilingual(enPath: string, priority: number, changeFrequency: Entry['cha
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = CONTENT_UPDATED;
   return [
-    ...bilingual('/', 1.0, 'weekly', lastModified),
-    ...bilingual('/book', 0.9, 'monthly', lastModified),
-    ...bilingual('/audit', 0.8, 'monthly', lastModified),
-    ...CASE_SLUGS.flatMap((slug) => bilingual(`/work/${slug}`, 0.7, 'monthly', lastModified)),
+    ...bilingual('/', 1.0, 'weekly', CLARITY_PASS),
+    ...bilingual('/book', 0.9, 'monthly', CLARITY_PASS),
+    ...bilingual('/audit', 0.8, 'monthly', CLARITY_PASS),
+    ...CASE_SLUGS.flatMap((slug) => bilingual(`/work/${slug}`, 0.7, 'monthly', CLARITY_PASS)),
     ...['/privacy', '/terms', '/cookies'].map((p) => ({ url: `${SITE_URL}${p}`, lastModified, changeFrequency: 'yearly' as const, priority: 0.2 })),
-    { url: `${SITE_URL}/support`, lastModified, changeFrequency: 'yearly', priority: 0.3 },
     /*
-     * Brand portal, served at /brand and at brand.itqanstudio.com.
-     * Derived from PORTAL_PAGES, the same tree the portal sidebar renders from.
+     * Brand portal, served at /brand and at brand.itqanstudio.com. Only its root is
+     * listed: the subpages are reference material, not search landing pages.
      */
-    ...PORTAL_PAGES.map((p) => ({
+    ...PORTAL_PAGES.filter((p) => p.href === '/brand').map((p) => ({
       url: `${SITE_URL}${p.href}`,
       lastModified,
       changeFrequency: 'monthly' as const,
-      priority: p.href === '/brand' ? 0.4 : 0.3,
+      priority: 0.4,
     })),
   ];
 }
