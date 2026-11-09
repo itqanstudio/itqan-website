@@ -84,12 +84,20 @@ nav.n .sp { flex: 1; }
 .menu-btn .bars i { display: block; height: 2px; background: currentColor; }
 @media (max-width: 960px) { nav.n .links { display: none; } .menu-btn { display: inline-flex; } }
 nav.n .nav-cta { white-space: nowrap; flex-shrink: 0; }
+/* Phones: the booking button stays in the bar. To make room, the menu button shows its bars only (the word
+   stays for screen readers) and the logo never shrinks under its neighbours. */
 @media (max-width: 560px) {
   nav.n .wrap { gap: 8px; }
-  nav.n .home { font-size: 22px; min-width: 0; }
-  nav.n .nav-cta { padding: 8px 10px; font-size: 13px; }
-  nav.n .lang, nav.n .menu-btn { padding: 8px 9px; font-size: 13px; flex-shrink: 0; }
+  nav.n .home { font-size: 22px; flex-shrink: 0; }
+  nav.n .nav-cta { padding: 10px 10px; font-size: 13px; }
+  nav.n .lang { padding: 10px 9px; font-size: 13px; flex-shrink: 0; }
+  nav.n .menu-btn { padding: 0; width: 40px; height: 40px; justify-content: center; flex-shrink: 0; }
+  nav.n .menu-btn .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+/* The narrowest phones in Arabic: the "English" link moves into the menu sheet, where it already is. */
+@media (max-width: 400px) { html[lang='ar'] nav.n .lang { display: none; } }
+/* 320 px screens, any language: the same move, so the menu button keeps its edge margin. */
+@media (max-width: 340px) { nav.n .lang { display: none; } }
 .sheet-back { position: fixed; inset: 0; z-index: 60; background: rgba(11, 10, 13, 0.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 .sheet { position: fixed; inset-inline: 0; top: 0; z-index: 61; background: var(--ink2); border-bottom: 1px solid var(--line2); padding: 16px clamp(16px, 4vw, 48px) 28px; display: grid; gap: 20px; max-height: 100dvh; overflow: auto; touch-action: pan-y; }
 .sheet .top { display: flex; align-items: center; justify-content: space-between; }

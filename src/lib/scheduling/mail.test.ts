@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BookingForEmail } from '@/lib/crm/contract';
-import { bookingIcs, callMinutes, meetingLink, sendGuestCancellation, sendGuestConfirmation, sendMail } from './mail';
+import { bookingIcs, callMinutes, icsFilename, meetingLink, sendGuestCancellation, sendGuestConfirmation, sendMail } from './mail';
 
 const booking: BookingForEmail = {
   id: 'b3c1d2e4-0000-4000-8000-000000000001',
@@ -103,6 +103,12 @@ describe('guest cancellation', () => {
 });
 
 describe('the guest calendar file and helpers', () => {
+  it('names the emailed calendar file after the kind of call', () => {
+    expect(icsFilename('audit')).toBe('itqan-ai-opportunity-audit.ics');
+    expect(icsFilename('briefing')).toBe('itqan-briefing.ics');
+    expect(icsFilename('security')).toBe('itqan-briefing.ics');
+    expect(icsFilename('')).toBe('itqan-briefing.ics');
+  });
   it('derives the call length from start and end', () => {
     expect(callMinutes(booking)).toBe(45);
     expect(callMinutes({ ...booking, end: booking.start })).toBe(1);

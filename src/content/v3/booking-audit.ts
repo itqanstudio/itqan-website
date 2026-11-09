@@ -13,7 +13,8 @@ export type AuditTopic = 'briefing' | 'security' | 'audit';
 export interface AuditCopy {
   /** "{left} of {cap} places left in this round" */
   placesLeft: string;
-  /** "This round has {cap} places." Shown instead of placesLeft while every place is free. */
+  /** "Places in this round: {cap}". Shown instead of placesLeft while every place is free. Number-neutral, so a
+   *  cap of 1 or 2 still reads right in both languages. */
   placesOpen: string;
   /** The "what happens" list under the lead: before, on the call, after. */
   whatHappens: { heading: string; steps: readonly [string, string, string] };
@@ -117,7 +118,7 @@ const overrides: Record<Lang, Overrides> = {
 export const auditCopy: Record<Lang, AuditCopy> = {
   en: {
     placesLeft: '{left} of {cap} places left in this round',
-    placesOpen: 'This round has {cap} places.',
+    placesOpen: 'Places in this round: {cap}',
     whatHappens: {
       heading: 'What happens',
       steps: [
@@ -139,7 +140,7 @@ export const auditCopy: Record<Lang, AuditCopy> = {
   ar: {
     // Number-neutral, so it reads right for any cap (Arabic plurals change with the number).
     placesLeft: 'الأماكن المتبقية في هذه الجولة: {left} من {cap}',
-    placesOpen: 'في هذه الجولة {cap} أماكن.',
+    placesOpen: 'عدد الأماكن في هذه الجولة: {cap}',
     whatHappens: {
       heading: 'ما الذي يحدث',
       steps: [

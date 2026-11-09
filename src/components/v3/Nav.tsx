@@ -108,7 +108,7 @@ export function Nav({ t, lang }: NavProps) {
               <i />
               <i />
             </span>
-            {t.menu}
+            <span className="menu-label">{t.menu}</span>
           </button>
         </div>
       </nav>

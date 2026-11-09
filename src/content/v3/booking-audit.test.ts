@@ -3,8 +3,13 @@ import { auditCopy, placesLine } from './booking-audit';
 
 describe('placesLine', () => {
   it('says how many places the round has before anyone has booked', () => {
-    expect(placesLine(auditCopy.en, 5, 5)).toBe('This round has 5 places.');
-    expect(placesLine(auditCopy.ar, 5, 5)).toBe('في هذه الجولة 5 أماكن.');
+    expect(placesLine(auditCopy.en, 5, 5)).toBe('Places in this round: 5');
+    expect(placesLine(auditCopy.ar, 5, 5)).toBe('عدد الأماكن في هذه الجولة: 5');
+  });
+
+  it('reads right for a round of one or two places', () => {
+    expect(placesLine(auditCopy.en, 1, 1)).toBe('Places in this round: 1');
+    expect(placesLine(auditCopy.ar, 2, 2)).toBe('عدد الأماكن في هذه الجولة: 2');
   });
 
   it('keeps the places-left line once a place is taken', () => {
@@ -13,7 +18,7 @@ describe('placesLine', () => {
   });
 
   it('follows the cap, not a fixed number', () => {
-    expect(placesLine(auditCopy.en, 8, 8)).toBe('This round has 8 places.');
+    expect(placesLine(auditCopy.en, 8, 8)).toBe('Places in this round: 8');
   });
 });
 

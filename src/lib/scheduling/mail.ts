@@ -13,7 +13,16 @@ export interface Mail {
   subject: string;
   text: string;
   replyTo?: string;
-  ics?: { method: IcsMethod; content: string };
+  /** `filename` defaults to the briefing's name; an audit booking passes its own (see `icsFilename`). */
+  ics?: { method: IcsMethod; content: string; filename?: string };
+}
+
+const BRIEFING_ICS = 'itqan-briefing.ics';
+const AUDIT_ICS = 'itqan-ai-opportunity-audit.ics';
+
+/** The calendar file's name in the email, matching the one the booked screen downloads. */
+export function icsFilename(topic: string): string {
+  return topic === 'audit' ? AUDIT_ICS : BRIEFING_ICS;
 }
 
 export type MailResult = { sent: true } | { sent: false; reason: 'not_configured' | 'failed' };
@@ -64,7 +73,7 @@ export async function sendMail(mail: Mail): Promise<MailResult> {
       replyTo: mail.replyTo,
       subject: mail.subject,
       text: mail.text,
-      icalEvent: mail.ics ? { method: mail.ics.method, filename: 'itqan-briefing.ics', content: mail.ics.content } : undefined,
+      icalEvent: mail.ics ? { method: mail.ics.method, filename: mail.ics.filename ?? BRIEFING_ICS, content: mail.ics.content } : undefined,
     });
     return { sent: true };
   } catch (err) {
@@ -145,7 +154,7 @@ export async function sendGuestConfirmation(b: BookingForEmail, cancelToken: str
     '',
     fill(t.signoff, { host }),
   ].join('\n');
-  return sendMail({ to: b.guestEmail, replyTo: b.host.email, subject: t.subject, text, ics: { method: 'PUBLISH', content: bookingIcs(b, 'PUBLISH') } });
+  return sendMail({ to: b.guestEmail, replyTo: b.host.email, subject: t.subject, text, ics: { method: 'PUBLISH', content: bookingIcs(b, 'PUBLISH'), filename: icsFilename(b.topic) } });
 }
 
 /** Static copy only, with the rebook link. `by` says who cancelled. */
@@ -168,6 +177,6 @@ export async function sendGuestCancellation(b: BookingForEmail, by: 'guest' | 'h
     replyTo: b.host.email,
     subject: t.cancelSubject,
     text,
-    ics: { method: 'CANCEL', content: bookingIcs(b, 'CANCEL') },
+    ics: { method: 'CANCEL', content: bookingIcs(b, 'CANCEL'), filename: icsFilename(b.topic) },
   });
 }
