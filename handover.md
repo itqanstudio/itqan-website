@@ -1,5 +1,36 @@
 # Itqan Studio Website — Handover
 
+## 2026-11-10: clarity, conversion and SEO pass (branch feat/site-clarity-seo-2026-11-10, worktree ../itqan-website-clarity)
+
+Ibrahim asked for a full audit of the site (simpler to understand, converts better, SEO) and approved the fixes.
+Audit and plan by Claude (Fable); built by a Sonnet agent from a file-level plan; reviewed (no CRITICAL or HIGH;
+three MEDIUM fixed in 069f049). 325 vitest tests, typecheck and `npm run build` pass on Node 24.
+
+- **Audit page:** an open round with nobody booked says "Places in this round: N" instead of "N of N places
+  left" (`placesLine` in `src/content/v3/booking-audit.ts`); a "What happens" block (before, on the call,
+  after); the booked screen has two next-step lines; the audit's calendar file is
+  `itqan-ai-opportunity-audit.ics` in the download and in the email (`icsFilename` in `src/lib/scheduling/mail.ts`).
+- **Phones:** the booking button stays in the nav at 560 px and below. The menu button shows its bars only
+  (label kept for screen readers). In Arabic at 400 px and below, and in any language at 340 px and below, the
+  language link lives in the menu sheet only. Checked at 320, 360 and 375 px in both languages.
+- **Copy (EN + AR):** the hero lead says what the agents do before where they run; plainer words for private
+  models, access by role, the pre-launch attack tests and the pilot; the Work lead no longer opens with what is
+  missing; "We run on it" sits above the case cards; the "security pack" buttons are now "Book a security
+  review call", because they open the calendar.
+- **Arabic:** legacy `/ar/about`, `/ar/services`, `/ar/contact`, `/ar/work`, `/ar/work/<old case>` redirect like
+  their English twins (`next.config.mjs`, test `src/lib/legacy-redirects.test.ts`).
+- **SEO:** one JSON-LD `@graph` (WebSite, Organization with founder ids, a Service per build tile), FAQPage id,
+  case pages as articles with their cover image and a BreadcrumbList, og:title suffix, descriptions at 155
+  characters or fewer, search terms in the `/book` and case titles, sitemap with x-default, per-page dates,
+  no `/support`, only `/brand` from the portal. Footer column titles are h3.
+- **Measurement:** Umami events `cta-briefing` (with a place), `slot-picked`, `booking-done` (with a kind).
+- **Left alone on purpose (founders' calls):** `/audit` stays unlinked from the home page (it is the workshop
+  door); the four-step ladder and its prices; which inbox is the sales address; the legal pages' wording;
+  bringing back a third case study.
+- **Next SEO step, not built:** one page per industry and one for security, in both languages, from the copy
+  that is already on the home page. Today every industry query has only a home-page anchor to land on.
+- Preview entries `itqan-clarity` and `itqan-clarity-mock-crm` are in `~/.claude/launch.json` (ports 3101, 3999).
+
 ## 2026-10-22: /audit, the AI Opportunity Audit booking page (branch feat/audit-booking, NOT pushed)
 
 Ibrahim asked for the audit booking page from the pivot plan (Notion "Itqan Pivot & Two-Vertical Plan",
