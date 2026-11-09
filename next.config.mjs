@@ -28,6 +28,12 @@ const nextConfig = {
       { source: '/work', destination: '/#work', permanent: true },
       // Only Millow and Nexilink have case pages now; every other old case lands on the work section.
       { source: '/work/:slug((?!millow$|nexilink$)[^/]+)', destination: '/#work', permanent: true },
+      // The Arabic twins of the same legacy routes (10 Nov 2026).
+      { source: '/ar/about', destination: '/ar#company', permanent: true },
+      { source: '/ar/services', destination: '/ar#build', permanent: true },
+      { source: '/ar/contact', destination: '/ar/book', permanent: true },
+      { source: '/ar/work', destination: '/ar#work', permanent: true },
+      { source: '/ar/work/:slug((?!millow$|nexilink$)[^/]+)', destination: '/ar#work', permanent: true },
       // CRM v3 (Oct 2026): hours, days off and bookings are managed in the CRM; the site admin is gone.
       { source: '/admin', destination: 'https://portal.itqanstudio.com/calendar/availability', permanent: true },
       { source: '/admin/:path*', destination: 'https://portal.itqanstudio.com/calendar/availability', permanent: true },

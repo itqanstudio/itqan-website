@@ -19,7 +19,7 @@ export function CasePage({ t, c }: { t: SiteDict; c: CaseDetail }) {
   return (
     <article>
       <div className="wrap crumbs">
-        <a href={`${prefix}/#work`}>
+        <a href={prefix ? `${prefix}#work` : '/#work'}>
           <span className="arr" style={{ transform: t.dir === 'rtl' ? 'none' : 'scaleX(-1)' }} aria-hidden="true">
             →
           </span>{' '}
@@ -86,7 +86,7 @@ export function CasePage({ t, c }: { t: SiteDict; c: CaseDetail }) {
           </div>
           <div className="cnext">
             <div className="btns">
-              <Link className="btn pri" href={bookHref(t)}>
+              <Link className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="case">
                 {t.caseNav.cta} <Arrow />
               </Link>
               {c.external && (
