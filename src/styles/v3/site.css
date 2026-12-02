@@ -160,6 +160,10 @@ html[lang='ar'] .badge { font-family: var(--ar); }
 .run .head h2 { font-size: clamp(34px, 3.8vw, 58px); }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
 .tabs button { background: transparent; color: var(--mute); border: 1px solid var(--line2); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-size: 14px; transition: color 0.16s, border-color 0.16s, background 0.16s; }
+/* A pill's round ends take room from its text, so each side gets the 14px meant plus the curve's
+   share: 0.2146 of half the pill's height (the 8px padding, half a line and the 1px border). Where
+   the lh unit is missing the pill keeps its plain padding. */
+@supports (width: 1lh) { .tabs button { --pill: calc(8px + 0.5lh + 1px); padding-inline: calc(14px + var(--pill) * 0.2146); } }
 .tabs button[aria-selected='true'] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
 .tabs button:hover { color: var(--bone); border-color: var(--bone); }
 .tabs button[aria-selected='true']:hover { color: var(--ink); }
@@ -243,6 +247,19 @@ html[lang='ar'] .step .t, html[lang='ar'] .step .num { font-family: var(--ar); t
 .case .kick { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--rose); }
 html[lang='ar'] .case .kick { font-family: var(--ar); text-transform: none; }
 .case p { color: var(--mute); }
+/* The whole card is one link: the title's anchor is stretched over it, the focus ring is drawn on
+   the card, and the "read" button underneath answers the pointer as it did when it was the link.
+   A second link in the card (the client's own site) sits above the stretched one. A link that
+   lands on a card (the case page's "back" for a visitor who arrived there directly) clears the nav. */
+.case { position: relative; scroll-margin-top: 84px; }
+.case-link { text-decoration: none; }
+.case-link::after { content: ''; position: absolute; inset: 0; }
+.case-link:focus-visible { outline: none; }
+.case-link:focus-visible::after { outline: 2px solid var(--rose); outline-offset: -2px; }
+.case-title { display: inline-block; }
+.case .btns a { position: relative; z-index: 1; }
+.case:has(.case-link:hover) .btn.pri { background: var(--bone); border-color: var(--bone); }
+.case:has(.case-link:active) .btn.pri { transform: scale(0.97); }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 0; }
 .stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -334,6 +351,28 @@ html[lang='ar'] .facts dt { font-family: var(--ar); text-transform: none; }
 .facts dd { font-size: 15px; color: var(--bone); }
 .cshot { position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--line); overflow: hidden; background: var(--ink2); }
 .cshot img { object-fit: cover; }
+
+/* ── Carry, don't cut: a work card grows into its case page and the page shrinks back into the card
+   (src/lib/v3/carry.ts). The card's picture and the hero share one name, and so do the two titles;
+   the browser moves each from its old place to its new one while the rest of the page fades. Only
+   the home page and the case pages opt in, and nobody opts in with reduced motion. The nav bar is
+   its own layer so the moving picture passes under it. */
+nav.n { view-transition-name: site-nav; }
+::view-transition-group(site-nav) { z-index: 1; }
+.case .im, .cshot { view-transition-class: case-image; }
+.case-title, .chero h1 { view-transition-class: case-title; }
+::view-transition-group(.case-image),
+::view-transition-group(.case-title) { animation-duration: 0.42s; animation-timing-function: var(--spring); }
+/* Each picture fills the moving box and is cropped by it, never stretched. */
+::view-transition-old(.case-image),
+::view-transition-new(.case-image) { height: 100%; object-fit: cover; }
+/* The two titles differ in length and size: each keeps its shape at the box's starting corner. */
+::view-transition-old(.case-title),
+::view-transition-new(.case-title) { height: 100%; object-fit: contain; object-position: left top; }
+:root[dir='rtl']::view-transition-old(.case-title),
+:root[dir='rtl']::view-transition-new(.case-title) { object-position: right top; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.28s; }
 .cbody { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(24px, 5vw, 80px); }
 @media (max-width: 900px) { .cbody { grid-template-columns: 1fr; } }
 .cbody h2 { font-size: clamp(28px, 3vw, 40px); }

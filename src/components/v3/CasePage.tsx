@@ -2,8 +2,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { CaseDetail, SiteDict } from '@/content/v3/types';
 import { Arrow, Rich } from './brand';
+import { CaseBack } from './CaseBack';
 import { Quote, Stats } from './sections-company';
 import { bookHref } from './sections';
+import { caseCarryName } from '@/lib/v3/carry';
+// This page takes part in the card-to-case-page move: the opt-in must be in the <head>.
+import '@/styles/v3/carry-opt-in.css';
 import { caseBreadcrumbLd, jsonLdString } from '@/lib/v3/seo';
 
 export const CASE_SLUGS = ['millow', 'nexilink'] as const;
@@ -22,19 +26,19 @@ export function CasePage({ t, c }: { t: SiteDict; c: CaseDetail }) {
     <article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(caseBreadcrumbLd(t.lang, c.slug, name)) }} />
       <div className="wrap crumbs">
-        <a href={prefix ? `${prefix}#work` : '/#work'}>
+        <CaseBack lang={t.lang} slug={c.slug}>
           <span className="arr" style={{ transform: t.dir === 'rtl' ? 'none' : 'scaleX(-1)' }} aria-hidden="true">
             →
           </span>{' '}
           {t.caseNav.back}
-        </a>
+        </CaseBack>
       </div>
       <header className="chero">
         <div className="wrap">
           <p className="k">
             <b>{c.kicker}</b>
           </p>
-          <h1>
+          <h1 style={{ viewTransitionName: caseCarryName(c.slug, 'title') }}>
             <Rich value={c.title} />
           </h1>
           <p className="lead">{c.lead}</p>
@@ -50,7 +54,7 @@ export function CasePage({ t, c }: { t: SiteDict; c: CaseDetail }) {
       </header>
       <section className="s" aria-label={c.briefTitle}>
         <div className="wrap" style={{ display: 'grid', gap: 'clamp(48px, 7vw, 96px)' }}>
-          <figure className="cshot">
+          <figure className="cshot" style={{ viewTransitionName: caseCarryName(c.slug, 'image') }}>
             <Image src={c.heroImage} alt={c.heroAlt} fill priority sizes="(max-width: 1240px) 100vw, 1144px" />
           </figure>
           <div className="cbody">
@@ -98,9 +102,11 @@ export function CasePage({ t, c }: { t: SiteDict; c: CaseDetail }) {
                 </a>
               )}
             </div>
-            <Link className="btn" href={`${prefix}/work/${next.slug}`}>
+            {/* A plain link: every way into a case page is a full page load, which is what lets
+                "back" tell where the visitor came from (CaseBack). */}
+            <a className="btn" href={`${prefix}/work/${next.slug}`}>
               {t.caseNav.next}: <span lang="en">{next.slug === 'millow' ? 'Millow' : 'Nexilink'}</span> <Arrow />
-            </Link>
+            </a>
           </div>
         </div>
       </section>

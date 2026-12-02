@@ -1,0 +1,8 @@
+/* Carry, don't cut: the opt-in for the browser's cross-document view transitions.
+   Imported only by the home page and the case pages (HomePage.tsx, CasePage.tsx), so only a
+   navigation between those takes part and no other page load on the site changes. With reduced
+   motion nobody opts in and every navigation is a plain load. The moving parts are styled in
+   site.css. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}

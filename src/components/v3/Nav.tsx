@@ -15,9 +15,20 @@ interface NavProps {
 
 const SPRING = { type: 'spring', stiffness: 420, damping: 40 } as const;
 
+/** How small the sheet is when it leaves, and returns to, the Menu button. */
+const SHEET_FROM = { scale: 0.4, opacity: 0 } as const;
+
+/** A point in the sheet's own box, in pixels. The sheet starts at the screen's top left corner. */
+interface Point {
+  x: number;
+  y: number;
+}
+
 export function Nav({ t, lang }: NavProps) {
   const pathname = usePathname() ?? '/';
   const [open, setOpen] = useState(false);
+  // Where the Menu button's centre is: the sheet grows out of that point and closes back into it.
+  const [origin, setOrigin] = useState<Point | null>(null);
   const reduce = useReducedMotion();
   // The sheet is dragged from its header and handle only, so its list still scrolls by touch.
   const dragControls = useDragControls();
@@ -30,10 +41,22 @@ export function Nav({ t, lang }: NavProps) {
   const bookHref = lang === 'en' ? '/book' : '/ar/book';
   const other = counterpartPath(pathname, lang);
 
+  // Measured on the way in and again on the way out: the screen may have turned in between.
+  const measureOrigin = useCallback(() => {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    setOrigin(rect && rect.width > 0 ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 } : null);
+  }, []);
+
   const close = useCallback(() => {
+    measureOrigin();
     setOpen(false);
     buttonRef.current?.focus();
-  }, []);
+  }, [measureOrigin]);
+
+  const openMenu = () => {
+    measureOrigin();
+    setOpen(true);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -66,8 +89,9 @@ export function Nav({ t, lang }: NavProps) {
     setOpen(false);
   }, [pathname]);
 
-  /* The sheet is dragged up to dismiss: it follows the finger, and the release
-     velocity decides, so a fast short flick closes it like a long slow pull. */
+  /* The sheet grows out of the Menu button and closes back into it (carry rule 4); its own close
+     button sits where the Menu button is. It is dragged up to dismiss: it follows the finger, and
+     the release velocity decides, so a fast short flick closes it like a long slow pull. */
   const onDragEnd = (_: unknown, info: PanInfo) => {
     if (info.offset.y < -80 || info.velocity.y < -500) close();
   };
@@ -102,7 +126,7 @@ export function Nav({ t, lang }: NavProps) {
             className="menu-btn"
             aria-expanded={open}
             aria-controls={open ? "v3-menu" : undefined}
-            onClick={() => setOpen(true)}
+            onClick={openMenu}
           >
             <span className="bars" aria-hidden="true">
               <i />
@@ -132,9 +156,9 @@ export function Nav({ t, lang }: NavProps) {
               role="dialog"
               aria-modal="true"
               aria-label={t.menu}
-              initial={reduce ? false : { y: '-100%' }}
-              animate={{ y: 0 }}
-              exit={reduce ? { opacity: 0 } : { y: '-100%' }}
+              initial={reduce ? false : SHEET_FROM}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : SHEET_FROM}
               transition={reduce ? { duration: 0 } : SPRING}
               drag={reduce ? false : 'y'}
               dragConstraints={{ top: 0, bottom: 0 }}
@@ -142,7 +166,8 @@ export function Nav({ t, lang }: NavProps) {
               dragMomentum={false}
               dragControls={dragControls}
               dragListener={false}
-              style={{ touchAction: 'pan-y' }}
+              // The scale runs from the Menu button; with no measurement, from the top edge's middle.
+              style={{ touchAction: 'pan-y', originX: origin ? `${origin.x}px` : 0.5, originY: origin ? `${origin.y}px` : 0 }}
               onDragEnd={onDragEnd}
             >
               <div className="top" onPointerDown={startDrag}>

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { SiteDict, Stat } from '@/content/v3/types';
+import { caseCardId, caseCarryName } from '@/lib/v3/carry';
 import { STUDIO_EMAIL } from '@/lib/v3/seo';
 import { Arrow, Lockup, Rich, Symbol } from './brand';
 import { bookHref } from './sections';
@@ -53,8 +54,10 @@ export function Work({ t }: Props) {
           <p>{s.inHouse.text}</p>
         </div>
         {s.cases.map((c) => (
-          <article key={c.slug} className="case" data-reveal>
-            <div className="im">
+          // The whole card is the link (the title's anchor is stretched over it), and its picture
+          // and title carry into the case page: each shares a name with its twin there.
+          <article key={c.slug} id={caseCardId(c.slug)} className="case" data-reveal>
+            <div className="im" style={{ viewTransitionName: caseCarryName(c.slug, 'image') }}>
               <Image
                 src={c.image}
                 alt={c.imageAlt}
@@ -68,15 +71,26 @@ export function Work({ t }: Props) {
             <div className="bd">
               <p className="kick">{c.kicker}</p>
               <h3 lang="en" dir="ltr" style={{ justifySelf: 'start' }}>
-                {c.title}
+                {/* A plain link, not next/link: a full page load is what the browser can carry. */}
+                <a className="case-link" href={`${prefix}/work/${c.slug}`}>
+                  <span className="case-title" style={{ viewTransitionName: caseCarryName(c.slug, 'title') }}>
+                    {c.title}
+                  </span>
+                  {/* The button's words are part of the link's name, in the page's language, so
+                      "read the case" finds this link by voice and a screen reader says what it does. */}
+                  <span className="sr-only" lang={t.lang} dir={t.dir}>
+                    . {s.read}
+                  </span>
+                </a>
               </h3>
               <p>{c.body}</p>
               <Stats items={c.stats} />
               {c.quote && <Quote text={c.quote.text} by={c.quote.by} lang={t.lang} />}
               <div className="btns">
-                <Link className="btn pri" href={`${prefix}/work/${c.slug}`}>
+                {/* Looks like the button it was; the card's one link sits over it. */}
+                <span className="btn pri" aria-hidden="true">
                   {s.read} <Arrow />
-                </Link>
+                </span>
                 {c.external && (
                   <a className="btn" href={c.external.href} target="_blank" rel="noopener noreferrer" lang="en">
                     {c.external.label} ↗

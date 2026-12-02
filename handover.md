@@ -1,5 +1,60 @@
 # Itqan Studio Website — Handover
 
+## 2026-12-02: carry, don't cut (branch feat/carry-dont-cut, worktree ../itqan-website-carry, NOT pushed)
+
+Ibrahim's two design rules of 1 Dec (`~/.claude/rules/common/carry-dont-cut.md`, `pill-round-ends.md`) applied
+to the site. Cut from `origin/main` at `efed07e` (what is live). Local commits only; a push to main deploys,
+so it waits for his go. Tracked work: `agent-work/20261202091457_carry_dont_cut_work_cards_nav.md` (agent-work
+is gitignored, so that file exists only in this worktree).
+
+- **Work card to case page.** The whole card is one link now (the title's anchor is stretched over it; the
+  "Read the case" button is kept as a picture of a button). The card's picture grows into the case page's hero
+  and its title into the heading, by the browser's cross-document view transitions: no script. Names come from
+  `src/lib/v3/carry.ts` (`case-<slug>-image`, `case-<slug>-title`), the moving parts are styled at the end of
+  the case section in `src/styles/v3/site.css`.
+- **Back.** `src/components/v3/CaseBack.tsx`: a visitor who came from the home page goes back in history, so the
+  home page returns at its scroll position and the hero shrinks into the card where it was. The browser's own
+  Back does the same. Anyone else (a shared link) follows the link, which lands on the card (`/#case-<slug>`).
+- **Who opts in.** Only the home page and the case pages import `src/styles/v3/carry-opt-in.css`. No other page
+  load on the site changes. With reduced motion nobody opts in.
+- **Mobile menu.** `Nav.tsx`: the sheet scales out of the Menu button's centre and closes back into it, in both
+  languages. Drag up to dismiss, Escape, focus return and reduced motion are as before.
+- **Pills.** `.tabs button` (home, the industry tabs) and `.pt-filter a` (brand assets) give each side 14px plus
+  the round end's share (18.3px and 18.1px measured). `.adm-count` is not on live main: the site admin moved to
+  the CRM on 11 Oct.
+- **Checks.** tsc clean, `npm test` green (338 vitest tests with the 13 new ones, plus the brand, prune and
+  routing checks), `npm run build` green. In headless Chrome 157 on the production build, at 1440 and 390,
+  English and Arabic: forward, the back link and the browser's Back all run the move and the card lands at the
+  same scroll position; with reduced motion every navigation is a plain load. radius-audit on `/`,
+  `/work/millow`, `/work/nexilink`, `/ar`, `/ar/work/millow`, `/brand/assets` at 390 and 1440: 0 failing.
+
+- **Review (code-reviewer, 2 Dec).** No CRITICAL or HIGH. Three MEDIUM, all fixed: a card opened in a new tab
+  had a dead "back" in browsers without the Navigation API (now needs more than one history entry, and the link
+  is followed after 1.5s if going back went nowhere); the card link's spoken name now includes the button's
+  words in the page's language (voice control, Arabic screen readers); the nav layer is pinned above the moving
+  picture. LOW fixed: the menu re-measures the Menu button when it closes. LOW left: text inside a card can no
+  longer be selected (the link covers it); case links lost next/link's prefetch (a speculation-rules prefetch
+  would give it back if wanted).
+
+### Rules introduced
+- Links INTO a case page are plain `<a>`, never `next/link`: a full page load is what the browser can carry, and
+  it is what lets `CaseBack` tell where the visitor came from. A test fails if one goes back to `next/link`.
+- The view-transition opt-in lives in `carry-opt-in.css` and is imported per page. Never put
+  `@view-transition` in `site.css` (every page load on the site would cross-fade) or in a `<style>` in the body
+  (the browser reads it too late and skips the move). A test guards both.
+- A new case study needs nothing extra: the names are built from its slug.
+
+### What to avoid
+- Do not check view transitions in `next dev`: the first visit to a page is compiled on demand and the move is
+  skipped. Use `npm run build` and `npx next start -p 3118` (launch entry `itqan-website-carry-prod`).
+- The hidden in-app browser pane never draws, so it cannot show a transition at all.
+
+### Left as it is
+- A visitor who lands on a case page directly and presses "All work" gets the site's usual smooth scroll down
+  the home page to the card; on a phone the card can settle about 120px off because the home page's height
+  changes while it loads. The old `/#work` link had the same drift.
+- Safari before 18.2 and Firefox before 144 load the page as before, with no move.
+
 ## 2026-11-10: clarity, conversion and SEO pass (branch feat/site-clarity-seo-2026-11-10, worktree ../itqan-website-clarity)
 
 Ibrahim asked for a full audit of the site (simpler to understand, converts better, SEO) and approved the fixes.

@@ -141,6 +141,9 @@
 .pt-bundles { display: flex; flex-wrap: wrap; gap: 10px; }
 .pt-filter { display: flex; flex-wrap: wrap; gap: 6px; }
 .pt-filter a { border: 1px solid var(--line2); border-radius: 999px; padding: 7px 14px; font-size: 14px; color: var(--mute); text-decoration: none; }
+/* Pill round ends: each side gets the 14px meant plus the curve's share, 0.2146 of half the pill's
+   height (7px padding, half a line, 1px border). Without the lh unit the plain padding stays. */
+@supports (width: 1lh) { .pt-filter a { --pill: calc(7px + 0.5lh + 1px); padding-inline: calc(14px + var(--pill) * 0.2146); } }
 .pt-filter a[aria-current='true'] { background: var(--bone); color: var(--ink); border-color: var(--bone); }
 
 /* prev / next */
