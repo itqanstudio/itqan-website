@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import type { SiteDict } from '@/content/v3/types';
 import { isIconName } from '@/lib/v3/brand';
-import { Arrow, PixelIcon, Rich } from './brand';
+import { Parts, PixelIcon, Rich, splitParts } from './brand';
 import { PixelField } from './PixelField';
 import { AgentRun } from './AgentRun';
+import { VaultFigure } from './VaultFigure';
 
 interface Props {
   t: SiteDict;
@@ -14,67 +15,92 @@ function bookHref(t: SiteDict, topic?: string): string {
   return topic ? `${base}?topic=${topic}` : base;
 }
 
+/**
+ * The opening view: the headline, one paragraph and the two actions beside the pixel symbol.
+ * Who it is for, the three promises and the platforms sit under them as the hero's last rows,
+ * so nothing stands above the headline.
+ */
 export function Hero({ t }: Props) {
   const h = t.hero;
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <div className="wrap">
+      <div className="wrap hero-main">
         <div className="txt">
-          <p className="k">
-            <b>{h.kicker.split(' · ')[0]}</b>
-            {h.kicker.includes(' · ') ? ` · ${h.kicker.split(' · ').slice(1).join(' · ')}` : ''}
-          </p>
           <h1 id="hero-title">
             <Rich value={h.title} />
           </h1>
           <p className="lead">{h.lead}</p>
           <div className="btns">
             <Link className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="hero">
-              {h.primary} <Arrow />
+              {h.primary}
             </Link>
             <a className="btn" href="#security">
               {h.secondary}
             </a>
           </div>
-          <ul className="meta">
+        </div>
+        <PixelField label={h.canvasLabel} hint={h.hint} />
+      </div>
+      <div className="wrap">
+        <div className="foot">
+          <Parts value={h.kicker} className="for" />
+          <ul className="parts keys">
             {h.meta.map((m) => (
               <li key={m}>{m}</li>
             ))}
           </ul>
         </div>
-        <PixelField label={h.canvasLabel} hint={h.hint} />
+        <StripList t={t} />
       </div>
     </section>
   );
 }
 
-export function Strip({ t }: Props) {
+/** The platforms we work with: the hero's last row. */
+function StripList({ t }: Props) {
   return (
-    <div className="wrap">
-      <ul className="strip" aria-label={t.strip.label}>
-        <li className="lab" aria-hidden="true">
-          {t.strip.label}
+    <ul className="strip" aria-label={t.strip.label}>
+      <li className="lab" aria-hidden="true">
+        {t.strip.label}
+      </li>
+      {t.strip.items.map((s) => (
+        <li key={s} className="v" lang={/[a-z]/i.test(s) ? 'en' : undefined}>
+          {s}
         </li>
-        {t.strip.items.map((s) => (
-          <li key={s} className="v" lang={/[a-z]/i.test(s) ? 'en' : undefined}>
-            {s}
-          </li>
-        ))}
-      </ul>
-    </div>
+      ))}
+    </ul>
   );
 }
 
-function Head({ kicker, title, lead, id }: { kicker: string; title: SiteDict['industries']['title']; lead?: string; id: string }) {
+/** A section heading: the two-tone line and, when there is one, its paragraph. No eyebrow. */
+function Head({ title, lead, id }: { title: SiteDict['industries']['title']; lead?: string; id: string }) {
   return (
     <div className="head">
-      <p className="k">
-        <b>{kicker}</b>
-      </p>
       <h2 id={id} data-reveal>
         <Rich value={title} />
       </h2>
       {lead && <p className="lead">{lead}</p>}
+    </div>
+  );
+}
+
+/** "Good first agent: supplier email · 3-week pilot" reads as a label and its two facts. */
+function FirstAgent({ value }: { value: string }) {
+  const [lead, ...rest] = splitParts(value);
+  const colon = lead.search(/[:：]/);
+  const label = colon >= 0 ? lead.slice(0, colon + 1) : '';
+  const first = colon >= 0 ? lead.slice(colon + 1).trim() : lead;
+  return (
+    <div className="first">
+      {label && <span>{label}</span>}
+      <ul className="parts">
+        <li>
+          <b>{first}</b>
+        </li>
+        {rest.map((r) => (
+          <li key={r}>{r}</li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -84,23 +110,24 @@ export function Industries({ t }: Props) {
   return (
     <section className="s" id="industries" aria-labelledby="ind-title">
       <div className="wrap">
-        <Head id="ind-title" kicker={s.kicker} title={s.title} lead={s.lead} />
-        <div className="ind">
+        <Head id="ind-title" title={s.title} lead={s.lead} />
+        <ul className="ind">
           {s.items.map((it) => (
-            <article key={it.key} className={it.focus ? 'focus' : undefined} data-reveal>
-              {it.focus && <span className="badge">{s.focus}</span>}
-              <PixelIcon name={it.icon} treatment="tile" />
-              <h3>{it.title}</h3>
-              <p className="sub">{it.sub}</p>
-              <ul className="dots">
+            <li key={it.key} data-reveal>
+              <div className="who">
+                <h3>{it.title}</h3>
+                {it.focus && <span className="tag">{s.focus}</span>}
+                <p className="sub">{it.sub}</p>
+              </div>
+              <ul className="rule-list">
                 {it.items.map((li) => (
                   <li key={li}>{li}</li>
                 ))}
               </ul>
-              <p className="first">{it.first}</p>
-            </article>
+              <FirstAgent value={it.first} />
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
@@ -111,7 +138,7 @@ export function RunSection({ t }: Props) {
   return (
     <section className="s" id="run" aria-labelledby="run-title">
       <div className="wrap run">
-        <Head id="run-title" kicker={s.kicker} title={s.title} lead={s.lead} />
+        <Head id="run-title" title={s.title} lead={s.lead} />
         <AgentRun t={s} />
       </div>
     </section>
@@ -123,7 +150,7 @@ export function Build({ t }: Props) {
   return (
     <section className="s" id="build" aria-labelledby="build-title">
       <div className="wrap">
-        <Head id="build-title" kicker={s.kicker} title={s.title} />
+        <Head id="build-title" title={s.title} />
         <div className="tiles">
           {s.tiles.map((tile, i) => (
             <div key={tile.title} data-reveal>
@@ -144,7 +171,10 @@ export function Security({ t }: Props) {
   return (
     <section className="s sec" id="security" aria-labelledby="sec-title">
       <div className="wrap">
-        <Head id="sec-title" kicker={s.kicker} title={s.title} lead={s.lead} />
+        <div className="sec-top">
+          <Head id="sec-title" title={s.title} lead={s.lead} />
+          <VaultFigure labelledBy="sec-title" />
+        </div>
         <ol className="flow" aria-label={f.label}>
           <li className="node" data-reveal>
             <PixelIcon name="buildings" />
@@ -155,9 +185,6 @@ export function Security({ t }: Props) {
               ))}
             </ul>
           </li>
-          <li className="ar2" aria-hidden="true">
-            →
-          </li>
           <li className="node core" data-reveal>
             <PixelIcon name="server" treatment="grad" gid="flow-core" />
             <h3>{f.core.title}</h3>
@@ -167,9 +194,6 @@ export function Security({ t }: Props) {
               ))}
             </ul>
             <p>{f.core.note}</p>
-          </li>
-          <li className="ar2" aria-hidden="true">
-            →
           </li>
           <li className="node" data-reveal>
             <PixelIcon name="users" />
@@ -182,9 +206,8 @@ export function Security({ t }: Props) {
           </li>
         </ol>
         <div className="ctrl">
-          {s.controls.map((c, i) => (
+          {s.controls.map((c) => (
             <div key={c.title} data-reveal>
-              {isIconName(c.icon) && <PixelIcon name={c.icon} treatment="grad" gid={`ctrl-ic-${i}`} />}
               <h3>{c.title}</h3>
               <p>{c.body}</p>
             </div>
@@ -193,7 +216,7 @@ export function Security({ t }: Props) {
         <div className="review">
           <p>{s.review}</p>
           <Link className="btn" href={bookHref(t, 'security')} data-umami-event="cta-briefing" data-umami-event-place="security">
-            {s.reviewCta} <Arrow />
+            {s.reviewCta}
           </Link>
         </div>
       </div>
@@ -206,7 +229,7 @@ export function How({ t }: Props) {
   return (
     <section className="s" id="how" aria-labelledby="how-title">
       <div className="wrap">
-        <Head id="how-title" kicker={s.kicker} title={s.title} />
+        <Head id="how-title" title={s.title} />
         <ol className="steps">
           {s.steps.map((st, i) => (
             <li key={st.n} className={i === 0 ? 'step on' : 'step'} data-reveal>
@@ -215,7 +238,7 @@ export function How({ t }: Props) {
               </span>
               <h3>{st.title}</h3>
               <p>{st.body}</p>
-              <span className="t">{st.meta}</span>
+              <Parts value={st.meta} className="t" />
             </li>
           ))}
         </ol>
@@ -229,7 +252,7 @@ export function Faq({ t }: Props) {
   return (
     <section className="s" id="faq" aria-labelledby="faq-title">
       <div className="wrap">
-        <Head id="faq-title" kicker={s.kicker} title={s.title} />
+        <Head id="faq-title" title={s.title} />
         <div className="faq">
           {s.items.map((it) => (
             <details key={it.q}>

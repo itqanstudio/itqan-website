@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { SiteDict, Stat } from '@/content/v3/types';
 import { caseCardId, caseCarryName } from '@/lib/v3/carry';
 import { STUDIO_EMAIL } from '@/lib/v3/seo';
-import { Arrow, Lockup, Rich, Symbol } from './brand';
+import { Lockup, Parts, Rich, Symbol, splitParts } from './brand';
 import { bookHref } from './sections';
 
 interface Props {
@@ -41,9 +41,6 @@ export function Work({ t }: Props) {
     <section className="s" id="work" aria-labelledby="work-title">
       <div className="wrap">
         <div className="head">
-          <p className="k">
-            <b>{s.kicker}</b>
-          </p>
           <h2 id="work-title" data-reveal>
             <Rich value={s.title} />
           </h2>
@@ -69,7 +66,6 @@ export function Work({ t }: Props) {
               />
             </div>
             <div className="bd">
-              <p className="kick">{c.kicker}</p>
               <h3 lang="en" dir="ltr" style={{ justifySelf: 'start' }}>
                 {/* A plain link, not next/link: a full page load is what the browser can carry. */}
                 <a className="case-link" href={`${prefix}/work/${c.slug}`}>
@@ -83,17 +79,18 @@ export function Work({ t }: Props) {
                   </span>
                 </a>
               </h3>
+              <Parts value={c.kicker} className="client" />
               <p>{c.body}</p>
               <Stats items={c.stats} />
               {c.quote && <Quote text={c.quote.text} by={c.quote.by} lang={t.lang} />}
               <div className="btns">
                 {/* Looks like the button it was; the card's one link sits over it. */}
                 <span className="btn pri" aria-hidden="true">
-                  {s.read} <Arrow />
+                  {s.read}
                 </span>
                 {c.external && (
                   <a className="btn" href={c.external.href} target="_blank" rel="noopener noreferrer" lang="en">
-                    {c.external.label} ↗
+                    {c.external.label}
                   </a>
                 )}
               </div>
@@ -105,7 +102,7 @@ export function Work({ t }: Props) {
           {s.also.map((a) => (
             <li key={a.name} className="v">
               <span lang="en">{a.name}</span>
-              {a.note && <small> · {a.note}</small>}
+              {a.note && <small>{a.note}</small>}
             </li>
           ))}
         </ul>
@@ -123,11 +120,8 @@ export function Company({ t }: Props) {
           <div className="portrait" data-reveal>
             <Image src="/v3/img/ceo-0.jpg" alt={s.portraitAlt} fill sizes="(max-width: 900px) 100vw, 52vw" />
           </div>
-          <div style={{ display: 'grid', gap: 22 }}>
-            <p className="k">
-              <b>{s.kicker}</b>
-            </p>
-            <h2 id="company-title" style={{ fontSize: 'clamp(32px, 4.2vw, 58px)' }}>
+          <div className="say">
+            <h2 id="company-title">
               <Rich value={s.title} />
             </h2>
             <figure className="note">
@@ -138,7 +132,7 @@ export function Company({ t }: Props) {
               {s.people.map((p) => (
                 <div key={p.name} className="person">
                   <b>{p.name}</b>
-                  <span>{p.role}</span>
+                  <Parts value={p.role} as="span" />
                 </div>
               ))}
             </div>
@@ -170,7 +164,7 @@ export function Cta({ t }: Props) {
         </h2>
         <p className="lead">{s.lead}</p>
         <Link className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="bottom">
-          {s.button} <Arrow />
+          {s.button}
         </Link>
         <p className="mail">
           {s.or}{' '}
@@ -186,7 +180,7 @@ export function Cta({ t }: Props) {
 export function Footer({ t }: Props) {
   const s = t.footer;
   const home = t.lang === 'en' ? '/' : '/ar';
-  const [terms, cookies] = s.rights.split(' · ');
+  const [terms, cookies] = splitParts(s.rights);
   return (
     <footer className="f">
       <div className="wrap fcols">
@@ -222,8 +216,15 @@ export function Footer({ t }: Props) {
       </div>
       <div className="fbot">
         <div className="wrap">
-          <span>
-            © {new Date().getFullYear()} {s.legal}
+          <span className="parts">
+            <span>
+              © {new Date().getFullYear()} {splitParts(s.legal)[0]}
+            </span>
+            {splitParts(s.legal)
+              .slice(1)
+              .map((p) => (
+                <span key={p}>{p}</span>
+              ))}
           </span>
           <nav aria-label={t.lang === 'en' ? 'Legal' : 'قانوني'}>
             <a href="/terms">{terms}</a>

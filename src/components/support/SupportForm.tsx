@@ -232,11 +232,6 @@ export function SupportForm() {
 
       <button type="submit" disabled={isSubmitting} className="btn pri fm-submit">
         {isSubmitting ? 'Sending…' : 'Send request'}
-        {!isSubmitting && (
-          <span className="arr" aria-hidden="true">
-            →
-          </span>
-        )}
       </button>
     </form>
   );

@@ -46,16 +46,19 @@ export interface Gradient {
   use: string;
 }
 
+/** The symbol's own light. The portal shows it as a specimen; pages use it only on the symbol and covers. */
+export const DUSK_CSS = 'linear-gradient(100deg, #F5D3A1 0%, #F89A5B 28%, #F4664F 52%, #EF3A78 76%, #9B3FA0 100%)';
+
 export const GRADIENTS: readonly Gradient[] = [
   {
     name: 'Dusk',
-    css: 'linear-gradient(100deg, #F5D3A1 0%, #F89A5B 28%, #F4664F 52%, #EF3A78 76%, #9B3FA0 100%)',
-    use: 'The symbol, one highlighted phrase per view, covers.',
+    css: DUSK_CSS,
+    use: 'The symbol and covers.',
   },
-  { name: 'Ember', css: 'linear-gradient(100deg, #F89A5B 0%, #EF3A78 100%)', use: 'Short words and charts on light grounds, where sand would disappear.' },
+  { name: 'Ember', css: 'linear-gradient(100deg, #F4664F 0%, #EF3A78 100%)', use: 'The one highlighted phrase per view, and short words and charts on light grounds.' },
   {
     name: 'Rose glow',
-    css: 'radial-gradient(110% 90% at 0% 100%, rgba(239,58,120,.5) 0%, rgba(155,63,160,.22) 38%, rgba(11,10,13,0) 70%)',
+    css: 'radial-gradient(110% 90% at 0% 100%, rgba(239,58,120,.34) 0%, rgba(239,58,120,0) 62%)',
     use: 'Behind sections, rising from the bottom-left corner like the symbol.',
   },
 ];
@@ -75,7 +78,7 @@ export const PAIRINGS: readonly Pairing[] = [
   { fg: 'Bone', bg: 'Ink', fgHex: '#F5F1EA', bgHex: '#0B0A0D', ratio: 17.54, ok: true, note: 'The default. All body copy on ink.' },
   { fg: 'Mute', bg: 'Ink', fgHex: '#A79FA8', bgHex: '#0B0A0D', ratio: 7.68, ok: true, note: 'Leads and descriptions.' },
   { fg: 'Dim', bg: 'Ink', fgHex: '#8E8692', bgHex: '#0B0A0D', ratio: 5.62, ok: true, note: 'Labels and meta only.' },
-  { fg: 'Itqan Rose', bg: 'Ink', fgHex: '#EF3A78', bgHex: '#0B0A0D', ratio: 5.22, ok: true, note: 'Labels, kickers, small accents.' },
+  { fg: 'Itqan Rose', bg: 'Ink', fgHex: '#EF3A78', bgHex: '#0B0A0D', ratio: 5.22, ok: true, note: 'Links, key figures, small accents.' },
   { fg: 'Ink', bg: 'Itqan Rose', fgHex: '#0B0A0D', bgHex: '#EF3A78', ratio: 5.22, ok: true, note: 'Primary buttons. Ink text, never white.' },
   { fg: 'Ink', bg: 'Bone', fgHex: '#0B0A0D', bgHex: '#F5F1EA', ratio: 17.54, ok: true, note: 'Documents and print.' },
   { fg: 'Rose Deep', bg: 'Bone', fgHex: '#C2185B', bgHex: '#F5F1EA', ratio: 5.22, ok: true, note: 'Rose text on light grounds.' },
@@ -95,13 +98,14 @@ export interface TypeRole {
 }
 
 export const TYPE_ROLES: readonly TypeRole[] = [
-  { role: 'Display', family: 'Geist 600', spec: '42 to 88 px · line height 0.94 · tracking −0.055em', sample: 'Private AI for the companies that make, move and sell.', className: 'ts-display' },
-  { role: 'Section heading', family: 'Geist 600', spec: '36 to 80 px · line height 1.0 · tracking −0.045em', sample: 'We start where the paperwork is heaviest.', className: 'ts-h2' },
-  { role: 'Card heading', family: 'Geist 600', spec: '20 to 38 px · tracking −0.03em', sample: 'Agents and workflows', className: 'ts-h3' },
-  { role: 'Lead', family: 'Geist 400', spec: '17 to 20 px · line height 1.55 · Mute on ink', sample: 'Itqan builds AI agents for operations, supply chain and customer teams, and runs them inside your own cloud account.', className: 'ts-lead' },
-  { role: 'Body', family: 'Geist 400', spec: '16 px · line height 1.6', sample: 'A person on your team approves anything an agent sends.', className: 'ts-body' },
-  { role: 'Label and data', family: 'Geist Mono 400', spec: '11 to 12 px · uppercase · tracking 0.08 to 0.14em', sample: 'AGENT 03 · QUALITY LOG · REGION UAE', className: 'ts-label' },
-  { role: 'Arabic', family: 'Readex Pro 400 and 600', spec: 'Same optical size as the Latin beside it · never letter-spaced', sample: 'ذكاء اصطناعي خاص للشركات التي تصنع وتنقل وتبيع.', className: 'ts-arabic' },
+  { role: 'Display', family: 'Geist 600', spec: '42 to 88 px, line height 0.94, tracking −0.055em', sample: 'Private AI for the companies that make, move and sell.', className: 'ts-display' },
+  { role: 'Section heading', family: 'Geist 600', spec: '36 to 80 px, line height 1.0, tracking −0.045em', sample: 'We start where the paperwork is heaviest.', className: 'ts-h2' },
+  { role: 'Card heading', family: 'Geist 600', spec: '20 to 38 px, tracking −0.03em', sample: 'Agents and workflows', className: 'ts-h3' },
+  { role: 'Lead', family: 'Geist 400', spec: '17 to 20 px, line height 1.55, Mute on ink', sample: 'Itqan builds AI agents for operations, supply chain and customer teams, and runs them inside your own cloud account.', className: 'ts-lead' },
+  { role: 'Body', family: 'Geist 400', spec: '16 px, line height 1.6', sample: 'A person on your team approves anything an agent sends.', className: 'ts-body' },
+  { role: 'Label', family: 'Geist 500', spec: '13 to 14 px, sentence case, no tracking, Mute or Dim on ink', sample: 'Quality log', className: 'ts-label' },
+  { role: 'Data', family: 'Geist Mono 400', spec: '12 to 13 px, as written, for values people copy: hex, times, figures, code', sample: 'Agent 03   #EF3A78   14:02 GST', className: 'ts-data' },
+  { role: 'Arabic', family: 'Readex Pro 400 and 600', spec: 'Same optical size as the Latin beside it, never letter-spaced', sample: 'ذكاء اصطناعي خاص للشركات التي تصنع وتنقل وتبيع.', className: 'ts-arabic' },
 ];
 
 export interface MotionSpec {
@@ -191,6 +195,11 @@ export const COPY_LIBRARY: readonly CopyItem[] = [
 ];
 
 export const BRAND_UPDATES: readonly { date: string; title: string; body: string }[] = [
+  {
+    date: '3 Dec 2026',
+    title: 'Labels move to Geist, the highlight moves to ember',
+    body: 'Labels are now Geist in sentence case with no tracking; Geist Mono is kept for values people copy, such as hex codes and times. The one highlighted phrase per view uses ember, which now runs coral to rose (it ran apricot to rose), and the rose glow is rose alone; dusk stays on the symbol and on covers. Section openers lose their eyebrow line. The symbol, wordmark, colours and fonts are unchanged.',
+  },
   {
     date: '11 Oct 2026',
     title: 'The brand portal moves to v3',

@@ -136,11 +136,44 @@ export function Rich({ value }: { value: Heading }): ReactNode {
   );
 }
 
-/** The arrow that turns around in right-to-left layouts. */
-export function Arrow() {
+/** The separator the copy uses between short facts. Copy keeps it; the page never shows it. */
+const PART_SEPARATOR = ' · ';
+
+/** Splits a run of short facts ("3 weeks · fixed price") into its parts. */
+export function splitParts(value: string): string[] {
+  return value.split(PART_SEPARATOR).filter((part) => part.length > 0);
+}
+
+/**
+ * A run of short facts set side by side with a hairline between them, never joined by dots.
+ * `as="span"` keeps it inline inside a heading or a paragraph.
+ */
+export function Parts({ value, className, as = 'ul' }: { value: string; className?: string; as?: 'ul' | 'span' }): ReactNode {
+  const parts = splitParts(value);
+  const cls = className ? `parts ${className}` : 'parts';
+  if (as === 'span') {
+    return (
+      <span className={cls}>
+        {parts.map((p, i) => (
+          <span key={`${i}-${p}`}>{p}</span>
+        ))}
+      </span>
+    );
+  }
   return (
-    <span className="arr" aria-hidden="true">
-      →
-    </span>
+    <ul className={cls}>
+      {parts.map((p, i) => (
+        <li key={`${i}-${p}`}>{p}</li>
+      ))}
+    </ul>
+  );
+}
+
+/** A small chevron for icon-only paging buttons; it turns around in right-to-left layouts. */
+export function Chevron({ back = false }: { back?: boolean }) {
+  return (
+    <svg className={back ? 'chev back' : 'chev'} width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+      <path d="M5 2.5 9.5 7 5 11.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

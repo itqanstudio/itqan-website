@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { CaseDetail, SiteDict } from '@/content/v3/types';
-import { Arrow, Rich } from './brand';
+import { Chevron, Parts, Rich } from './brand';
 import { CaseBack } from './CaseBack';
 import { Quote, Stats } from './sections-company';
 import { bookHref } from './sections';
@@ -27,26 +27,24 @@ export function CasePage({ t, c }: { t: SiteDict; c: CaseDetail }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(caseBreadcrumbLd(t.lang, c.slug, name)) }} />
       <div className="wrap crumbs">
         <CaseBack lang={t.lang} slug={c.slug}>
-          <span className="arr" style={{ transform: t.dir === 'rtl' ? 'none' : 'scaleX(-1)' }} aria-hidden="true">
-            →
-          </span>{' '}
+          <Chevron back />
           {t.caseNav.back}
         </CaseBack>
       </div>
       <header className="chero">
         <div className="wrap">
-          <p className="k">
-            <b>{c.kicker}</b>
-          </p>
           <h1 style={{ viewTransitionName: caseCarryName(c.slug, 'title') }}>
             <Rich value={c.title} />
           </h1>
+          <Parts value={c.kicker} className="client" />
           <p className="lead">{c.lead}</p>
           <dl className="facts">
             {c.facts.map((f) => (
               <div key={f.label}>
                 <dt>{f.label}</dt>
-                <dd>{f.value}</dd>
+                <dd>
+                  <Parts value={f.value} as="span" />
+                </dd>
               </div>
             ))}
           </dl>
@@ -67,7 +65,7 @@ export function CasePage({ t, c }: { t: SiteDict; c: CaseDetail }) {
           </div>
           <div className="cbody">
             <h2>{c.didTitle}</h2>
-            <ul className="dots" style={{ fontSize: 17 }}>
+            <ul className="rule-list">
               {c.did.map((d) => (
                 <li key={d}>{d}</li>
               ))}
@@ -94,18 +92,18 @@ export function CasePage({ t, c }: { t: SiteDict; c: CaseDetail }) {
           <div className="cnext">
             <div className="btns">
               <Link className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="case">
-                {t.caseNav.cta} <Arrow />
+                {t.caseNav.cta}
               </Link>
               {c.external && (
                 <a className="btn" href={c.external.href} target="_blank" rel="noopener noreferrer">
-                  {c.external.label} ↗
+                  {c.external.label}
                 </a>
               )}
             </div>
             {/* A plain link: every way into a case page is a full page load, which is what lets
                 "back" tell where the visitor came from (CaseBack). */}
             <a className="btn" href={`${prefix}/work/${next.slug}`}>
-              {t.caseNav.next}: <span lang="en">{next.slug === 'millow' ? 'Millow' : 'Nexilink'}</span> <Arrow />
+              {t.caseNav.next}: <span lang="en">{next.slug === 'millow' ? 'Millow' : 'Nexilink'}</span>
             </a>
           </div>
         </div>

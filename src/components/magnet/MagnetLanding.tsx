@@ -4,7 +4,7 @@ import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import type { LeadMagnet } from "@/lib/magnet-lookup";
 import { testimonials, type Testimonial } from "@/data/testimonials";
-import { Arrow, Symbol } from "@/components/v3/brand";
+import { Symbol } from "@/components/v3/brand";
 import "@/styles/v3/forms.css";
 import "@/styles/v3/magnet.css";
 
@@ -100,16 +100,14 @@ export function MagnetLanding({ magnet }: { magnet: LeadMagnet }) {
 
       <section className="mg-hero" aria-labelledby="mg-title">
         <div className="wrap">
-          <p className="k">
-            <b>■</b> Itqan · Free guide
-          </p>
           <h1 id="mg-title">{renderTitleWithAccent(magnet.title)}</h1>
           <p className="lead">
             {magnet.landingTeaser || "A short guide from Itqan, sent to your inbox as a PDF."}
           </p>
           <a className="mg-cue" href="#mg-inside">
-            Read <span aria-hidden="true">↓</span>
+            Read
           </a>
+          <p className="mg-free">A free guide from Itqan</p>
         </div>
       </section>
 
@@ -128,9 +126,6 @@ export function MagnetLanding({ magnet }: { magnet: LeadMagnet }) {
       <section className="s" id="mg-inside" aria-labelledby="mg-inside-title">
         <div className="wrap">
           <div className="head" data-reveal>
-            <p className="k">
-              <b>■</b> Who it is for
-            </p>
             <h2 id="mg-inside-title">
               Written for the people who <span className="g">run the operation.</span>
             </h2>
@@ -144,9 +139,6 @@ export function MagnetLanding({ magnet }: { magnet: LeadMagnet }) {
       <section className="s" aria-labelledby="mg-feat-title">
         <div className="wrap mg-feat">
           <div className="txt" data-reveal>
-            <p className="k">
-              <b>■</b> Work
-            </p>
             <h2 id="mg-feat-title">
               Built by the team <span className="g">behind this guide.</span>
             </h2>
@@ -255,7 +247,7 @@ function FinalCapture({ email, setEmail, firstName, setFirstName, status, downlo
               onChange={(e) => setEmail(e.target.value)}
             />
             <button type="submit" className="btn pri" disabled={status === "submitting"}>
-              {status === "submitting" ? "Sending" : "Send me the guide"} <Arrow />
+              {status === "submitting" ? "Sending" : "Send me the guide"}
             </button>
             {status === "error" && errorSource === "final" && (
               <p className="err" role="alert">
@@ -310,11 +302,11 @@ interface PanelProps {
 function Panel({ num, tag, title, items }: PanelProps) {
   return (
     <article>
-      <p className="k">
-        <b>{num}</b> {tag}
-      </p>
       <h3>{title}</h3>
-      <ul className="dots">
+      <p className="k">
+        {num} {tag}
+      </p>
+      <ul className="rule-list">
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}

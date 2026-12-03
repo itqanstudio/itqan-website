@@ -9,8 +9,11 @@ export function Bundles({ bundles }: { bundles: readonly AssetBundle[] }) {
   return (
     <div className="pt-bundles">
       {bundles.map((b) => (
-        <a key={b.href} className="btn" href={b.href} download>
-          {LABEL[b.category] ?? b.category} · {b.count} files · {fmtBytes(b.bytes)} ↓
+        <a key={b.href} className="btn pt-bundle" href={b.href} download>
+          <b>{LABEL[b.category] ?? b.category}</b>
+          <span>
+            {b.count} files, {fmtBytes(b.bytes)}
+          </span>
         </a>
       ))}
     </div>

@@ -17,24 +17,24 @@
 @media (max-width: 960px) { .pg-grid { grid-template-columns: 1fr; } }
 .pg-aside { border: 1px solid var(--line2); background: var(--ink2); padding: 24px; display: grid; gap: 18px; position: sticky; top: 100px; }
 @media (max-width: 960px) { .pg-aside { position: static; } }
-.pg-aside h2 { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); font-weight: 400; }
+.pg-aside h2 { font-size: 14px; letter-spacing: 0; line-height: 1.4; color: var(--dim); font-weight: 400; }
 .pg-aside ul { list-style: none; padding: 0; display: grid; gap: 16px; }
 .pg-aside b { display: block; color: var(--bone); font-weight: 500; font-size: 15px; }
 .pg-aside p { color: var(--mute); font-size: 14px; margin-top: 4px; }
 
 /* The standalone bar on feedback.itqanstudio.com, where the site nav and footer are hidden. */
 .fb-bar { border-bottom: 1px solid var(--line); }
-.fb-bar .wrap { display: flex; align-items: center; height: 68px; }
+.fb-bar .wrap { display: flex; align-items: center; height: var(--nav-h); }
 .fb-bar .home { font-size: 26px; color: var(--bone); }
 
 /* form card + controls */
-.fm-card { border: 1px solid var(--line2); background: rgba(20, 18, 23, 0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: clamp(18px, 3vw, 28px); }
+.fm-card { border: 1px solid var(--line2); background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: clamp(18px, 3vw, 28px); }
 .fm { display: grid; gap: 18px; position: relative; }
 .fm-field { display: grid; gap: 6px; }
 .fm-field > label, .fm-legend { font-size: 14px; color: var(--mute); }
 .fm-field > label em, .fm-legend em { font-style: normal; color: var(--dim); }
 .fm input:not([type='checkbox']), .fm select, .fm textarea {
-  font: inherit; font-size: 15px; color: var(--bone); background: var(--ink); border: 1px solid var(--line2); border-radius: 6px; padding: 10px 12px; width: 100%;
+  font: inherit; font-size: 15px; color: var(--bone); background: var(--ink); border: 1px solid var(--edge); border-radius: 6px; padding: 10px 12px; width: 100%;
 }
 .fm textarea { resize: vertical; line-height: 1.5; }
 .fm ::placeholder { color: var(--dim); opacity: 1; }
@@ -43,7 +43,7 @@
 .fm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 560px) { .fm-row { grid-template-columns: 1fr; } }
 .fm-err { color: var(--err); font-size: 12.5px; }
-.fm-msg { font-size: 14px; padding: 10px 12px; border: 1px solid var(--err); color: var(--bone); background: rgba(255, 138, 128, 0.08); }
+.fm-msg { font-size: 14px; padding: 10px 12px; border: 1px solid var(--err); color: var(--bone); background: var(--err-wash); }
 .fm-hp { position: absolute; inset-inline-start: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .fm-check { display: grid; grid-template-columns: 18px 1fr; gap: 12px; align-items: start; font-size: 14px; color: var(--mute); cursor: pointer; line-height: 1.5; }
 .fm-check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--rose); cursor: pointer; }
@@ -52,7 +52,7 @@
 
 /* star rating: pixel stars, rose when picked */
 .rate { display: flex; gap: 8px; flex-wrap: wrap; }
-.rate button { width: 48px; height: 48px; display: grid; place-items: center; background: var(--ink); border: 1px solid var(--line2); border-radius: 8px; color: var(--line2); cursor: pointer; touch-action: manipulation; transition: border-color 0.16s, color 0.16s, transform 0.2s var(--spring); }
+.rate button { width: 48px; height: 48px; display: grid; place-items: center; background: var(--ink); border: 1px solid var(--edge); border-radius: 8px; color: var(--dim); cursor: pointer; touch-action: manipulation; transition: border-color 0.16s, color 0.16s, transform 0.2s var(--spring); }
 .rate button:hover { border-color: var(--bone); }
 .rate button:active { transform: scale(0.94); }
 .rate button.on { color: var(--rose); border-color: var(--rose); }
@@ -70,7 +70,7 @@
 
 /* thank-you */
 .ty { position: relative; overflow: hidden; min-height: 72vh; display: grid; place-items: center; text-align: center; padding: clamp(56px, 8vw, 112px) 0; border-bottom: 1px solid var(--line); }
-.ty::before { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 90% at 50% 120%, rgba(239, 58, 120, 0.45), rgba(155, 63, 160, 0.18) 45%, rgba(11, 10, 13, 0) 75%); pointer-events: none; }
+.ty::before { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 90% at 50% 120%, var(--rose-halo), transparent 70%); pointer-events: none; }
 .ty .wrap { position: relative; display: grid; gap: 22px; justify-items: center; }
 .ty h1 { font-size: clamp(44px, 7vw, 96px); letter-spacing: -0.055em; line-height: 0.95; }
 .ty .lead { text-align: center; }

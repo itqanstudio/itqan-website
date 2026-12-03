@@ -1,5 +1,49 @@
 # Itqan Studio Website — Handover
 
+## 2026-12-03: redesign with the design kit (branch feat/kit-redesign-2026-12-03, worktree ../itqan-website-kit, NOT pushed)
+
+Every page restyled with the kit installed on 3 Dec 2026 (Hallmark audit and lint, Hairline). Routes,
+booking links (`src/content/v3/booking.ts`), copy facts and English/Arabic are unchanged.
+
+### What was done
+- `src/styles/v3/site.css` rewritten: labels are Geist 500 at 13 to 14 px in sentence case with no
+  tracking (Geist Mono only for values people copy), section eyebrows dropped (the heading says what
+  the section is), middle-dot strings split into hairline-separated parts (`Parts` in `brand.tsx`),
+  square bullets replaced by rules, one ember phrase per view (ember now coral to rose, one rule for
+  `.hero/.chero/.cta/.bk/.pg/.ty h1 .g`), the rose glow is rose alone, colour literals lifted into tokens.
+- Markup: `sections.tsx`, `sections-company.tsx`, `HomePage.tsx`, `CasePage.tsx`, `BookPage.tsx`,
+  `SlotPicker.tsx`, `LegalPage.tsx`, `NotFound.tsx`, `MagnetLanding.tsx`, support, feedback, thank-you.
+  `Reveal.tsx` adds a `js` class so reveal blocks only hide when JS runs.
+- Hairline (`@lucasmarkes/hairline` 0.5.1): `src/components/v3/VaultFigure.tsx`, an isometric vault in
+  the Security section that answers the pointer and honours reduced motion.
+- Brand portal: `portal.css` labels, a breadcrumb trail (`PageHead`), bundle buttons, data role
+  (`ts-data`), sidebar group spacing fixed (every group heading had margin-top 0); `brand-spec.ts`
+  gains `DUSK_CSS` (single source for the dusk specimen), the refined Ember and Rose glow, the Label and
+  Data type roles, and a "3 Dec 2026" brand update entry. Logo, colour, typography, composition and
+  clear-space pages updated to match.
+- Same refinement applied in the private brand repo (worktree `../itqan-brand-kit`, branch
+  `feat/kit-brand-refine-2026-12-03`), with a dusk-end proposal there (orchid vs Rose Deep), not applied.
+
+### Checks (3 Dec)
+- Hallmark sloplint (modern-minimal, 10 URLs, `--kept`): 82 FAIL / 161 REFLEX before, 2 FAIL / 8 REFLEX
+  after. Kept: links 74/74, fields 5/5, handlers 33/33, headings 124/124, figures 24/28 (4 dropped on
+  record). The 2 FAILs are lint artifacts (34 groups AgentRun.tsx with SiteShell's html; 56 pairs
+  `.pt-top` with `nav.n`, which never render together). REFLEX left: hero-to-fold gap on home, ar and
+  book (79), the portal's reading column (77), legal h2 size on privacy (78), one 72px gap on /brand (59).
+- radius-audit (nested corners and pills) on the production build, 17 routes at 390 and 1440: 0 FAIL.
+- Carry: home case cards to /work/millow run a cross-document view transition (pageswap reports a
+  transition; image and title names pair up). Browser Back restores the list scroll; the Back animation
+  was not confirmed by an event in the test browser. `@view-transition` stays inside the
+  no-preference media query.
+- `tsc` clean; `npm test` 338/338 unit, 16/16 brand data, 7/7 prune, 53/53 routing; `npm run build` passes.
+- `npm run lint` is not configured (next lint asks to set up ESLint); left as it was.
+- Screenshots: `agent-work/screens-2026-12-03/before` (375 and 1440) and `after` (390 and 1440).
+
+### Open
+- [HIS CALL: keep orchid at the end of dusk, or end it at Rose Deep] (proposal in the brand repo).
+- Look at it on a real phone; check the Arabic first-agent label (only the part before the colon is bold).
+- Merge order with the other open branches (carry, clarity, crm-link, audit) is his call; site.css will conflict.
+
 ## 2026-12-02: carry, don't cut (branch feat/carry-dont-cut, worktree ../itqan-website-carry, NOT pushed)
 
 Ibrahim's two design rules of 1 Dec (`~/.claude/rules/common/carry-dont-cut.md`, `pill-round-ends.md`) applied

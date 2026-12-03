@@ -35,9 +35,6 @@ export async function BookPage({ lang, topic, withSlug }: BookPageProps) {
     <section className="bk" aria-labelledby="bk-title">
       <div className="wrap bk-grid">
         <div className="bk-intro">
-          <p className="k">
-            <b>{t.kicker}</b>
-          </p>
           <h1 id="bk-title">
             <Rich value={heading(t, minutes)} />
           </h1>
@@ -53,7 +50,8 @@ export async function BookPage({ lang, topic, withSlug }: BookPageProps) {
             </div>
           )}
           {topic === 'security' && <p className="bk-sec">{t.securityLead}</p>}
-          <ul className="meta">
+          <ul className="rule-list bk-points">
+            <li className="bk-kind">{t.kicker}</li>
             {points.map((p) => (
               <li key={p}>{p}</li>
             ))}

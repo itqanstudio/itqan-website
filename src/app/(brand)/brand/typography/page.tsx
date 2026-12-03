@@ -25,11 +25,11 @@ export default function TypographyPage() {
             <span style={{ color: 'var(--mute)' }}>Headings at 600 with −0.055em tracking. Text at 400, 16 to 18 px.</span>
           </div>
           <div className="pt-stage ink" style={{ placeItems: 'start', alignContent: 'start', gap: 14 }}>
-            <span className="pt-cap">Labels and data</span>
+            <span className="pt-cap">Data</span>
             <span className="pt-glyphs" style={{ fontFamily: 'var(--mono)', fontWeight: 400 }}>
               Geist Mono
             </span>
-            <span style={{ color: 'var(--mute)' }}>Labels, prices, regions, model names. Uppercase, 0.08 to 0.14em tracking.</span>
+            <span style={{ color: 'var(--mute)' }}>Values people copy: hex codes, times, figures, code. Set as written, no tracking. Labels are Geist.</span>
           </div>
           <div className="pt-stage ink" style={{ placeItems: 'start', alignContent: 'start', gap: 14 }} lang="ar" dir="rtl">
             <span className="pt-cap" lang="en" dir="ltr">
@@ -48,7 +48,7 @@ export default function TypographyPage() {
             { title: 'Tight display, open text', body: 'Display at −0.045 to −0.055em. Body text at normal tracking and 1.6 line height.' },
             { title: 'Arabic is never letter-spaced', body: 'Tracking breaks the joins. Arabic lines get 1.25 line height in headings.' },
             { title: 'One highlight per view', body: 'The gradient highlight works the same in both scripts.' },
-            { title: 'Sentence case', body: 'Headings and buttons in sentence case. Uppercase only for mono labels.' },
+            { title: 'Sentence case', body: 'Headings, buttons and labels in sentence case. No uppercase runs and no letter-spaced labels.' },
           ]}
         />
       </Section>

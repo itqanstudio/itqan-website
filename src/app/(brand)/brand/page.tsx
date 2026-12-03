@@ -25,13 +25,13 @@ export default function BrandOverview() {
           <span className="pt-sym">
             <Symbol gid="ov-sym" title="The Itqan symbol" />
           </span>
-          <figcaption>The signal i · dusk on ink</figcaption>
+          <figcaption>The signal i, dusk on ink</figcaption>
         </figure>
         <figure className="pt-stage bone">
           <span className="pt-lockup" style={{ color: 'var(--ink)' }}>
             <Lockup gid="ov-lock" lang="en" />
           </span>
-          <figcaption>Lockup · dusk on bone</figcaption>
+          <figcaption>Lockup, dusk on bone</figcaption>
         </figure>
       </div>
       {PORTAL_NAV.map((cat) => (

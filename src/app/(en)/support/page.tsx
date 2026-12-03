@@ -37,9 +37,6 @@ export default function SupportPage() {
       <section className="pg" aria-labelledby="sup-title">
         <div className="wrap">
           <header className="pg-head">
-            <p className="k">
-              <b>■</b> Client support
-            </p>
             <h1 id="sup-title">Something not working?</h1>
             <p className="lead">
               Tell us what is going on. You will get a private link to follow the request, see our

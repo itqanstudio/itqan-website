@@ -3,12 +3,19 @@ import type { BrandAsset } from '@/components/portal/types';
 import type { CopyItem, Swatch } from '@/data/brand-spec';
 import { CopyButton } from './CopyButton';
 
+/**
+ * A page's title block. `kicker` is where the page sits in the manual ("Identity · Logo"); it is
+ * shown as a quiet trail of its parts, never as a dotted eyebrow.
+ */
 export function PageHead({ kicker, title, lead }: { kicker: string; title: ReactNode; lead?: ReactNode }) {
+  const trail = kicker.split(' · ').filter(Boolean);
   return (
     <header className="ph">
-      <p className="k">
-        <b>{kicker}</b>
-      </p>
+      <ol className="pt-trail" aria-label="Where this page sits">
+        {trail.map((part, i) => (
+          <li key={`${i}-${part}`}>{part}</li>
+        ))}
+      </ol>
       <h1>{title}</h1>
       {lead && <p className="lead">{lead}</p>}
     </header>
@@ -103,9 +110,10 @@ export function AssetGrid({ assets }: { assets: readonly BrandAsset[] }) {
           </div>
           <figcaption className="info">
             <b>{a.name}</b>
-            <span>
-              {a.format}
-              {a.width && a.height ? ` · ${a.width} × ${a.height}` : ''} · {fmtBytes(a.bytes)}
+            <span className="parts">
+              <span>{a.format}</span>
+              {a.width && a.height ? <span>{`${a.width} × ${a.height}`}</span> : null}
+              <span>{fmtBytes(a.bytes)}</span>
             </span>
             {a.src && !a.sourceOnly && (
               <a href={a.src} download>

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Arrow } from '@/components/v3/brand';
 import '@/styles/v3/forms.css';
 
 export const metadata: Metadata = {
@@ -32,7 +31,7 @@ export default function ThankYouPage() {
         <p className="lead">Thank you for writing. We will read it and reply by email.</p>
         <div className="btns">
           <Link className="btn pri" href="/">
-            Back to the home page <Arrow />
+            Back to the home page
           </Link>
           <Link className="btn" href="/#work">
             See the work

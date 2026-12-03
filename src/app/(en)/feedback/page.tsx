@@ -37,9 +37,6 @@ export default function FeedbackPage({
       <section className="pg" aria-labelledby="fb-title">
         <div className="wrap narrow">
           <header className="pg-head">
-            <p className="k">
-              <b>■</b> Client feedback
-            </p>
             <h1 id="fb-title">How was it, honestly?</h1>
             <p className="lead">
               You worked with us, so your words carry more weight than anything we could write

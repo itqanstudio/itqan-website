@@ -18,6 +18,7 @@
     "test": "npm run test:unit && npm run test:brand-data && npm run test:prune && npm run test:routing"
   },
   "dependencies": {
+    "@lucasmarkes/hairline": "0.5.1",
     "@notionhq/client": "^4.0.2",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",

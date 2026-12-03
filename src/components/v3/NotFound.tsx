@@ -16,9 +16,6 @@ export function NotFound({ lang }: { lang: Lang }) {
         <span className="sym">
           <Symbol gid={`nf-sym-${lang}`} />
         </span>
-        <p className="k">
-          <b>404</b>
-        </p>
         <h1>{t.title}</h1>
         <p className="lead">{t.body}</p>
         <div className="btns">
@@ -29,6 +26,7 @@ export function NotFound({ lang }: { lang: Lang }) {
             {t.book}
           </Link>
         </div>
+        <p className="k">404</p>
       </div>
     </section>
   );

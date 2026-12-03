@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { portalMetadata } from '@/lib/page-metadata';
 import { PageHead, Rules, Section } from '@/components/portal/primitives';
 import { Lockup, Rich, Symbol } from '@/components/v3/brand';
+import { DUSK_CSS } from '@/data/brand-spec';
 
 export const metadata: Metadata = portalMetadata({
   title: 'Logo',
@@ -23,39 +24,39 @@ export default function LogoPage() {
             <span className="pt-lockup" style={{ color: 'var(--bone)' }}>
               <Lockup gid="lg-1" lang="en" />
             </span>
-            <figcaption>Primary · dusk on ink</figcaption>
+            <figcaption>Primary, dusk on ink</figcaption>
           </figure>
           <figure className="pt-stage bone">
             <span className="pt-lockup" style={{ color: 'var(--ink)' }}>
               <Lockup gid="lg-2" lang="en" />
             </span>
-            <figcaption>Light · dusk on bone</figcaption>
+            <figcaption>Light, dusk on bone</figcaption>
           </figure>
           <figure className="pt-stage rose">
             <span className="pt-lockup" style={{ color: 'var(--ink)' }}>
               <Lockup gid="lg-3" lang="en" tone="ink-mono" />
             </span>
-            <figcaption>Signal · ink on rose</figcaption>
+            <figcaption>Signal, ink on rose</figcaption>
           </figure>
-          <figure className="pt-stage dusk">
+          <figure className="pt-stage dusk" style={{ background: DUSK_CSS }}>
             <span className="pt-lockup" style={{ color: 'var(--ink)' }}>
               <Lockup gid="lg-4" lang="en" tone="ink-mono" />
             </span>
-            <figcaption>On the dusk gradient · ink only</figcaption>
+            <figcaption>On the dusk gradient, ink only</figcaption>
           </figure>
           <figure className="pt-stage ink" dir="rtl" lang="ar">
             <span className="pt-lockup" style={{ color: 'var(--bone)' }}>
               <Lockup gid="lg-5" lang="ar" />
             </span>
             <figcaption lang="en" dir="ltr">
-              Arabic lockup · symbol on the right
+              Arabic lockup, symbol on the right
             </figcaption>
           </figure>
           <figure className="pt-stage ink">
             <span className="pt-sym" style={{ width: 'clamp(70px, 10vw, 110px)' }}>
               <Symbol gid="lg-6" tone="bone" title="The Itqan symbol in bone with a rose dot" />
             </span>
-            <figcaption>Single colour · bone, rose dot</figcaption>
+            <figcaption>Single colour: bone, rose dot</figcaption>
           </figure>
         </div>
       </Section>

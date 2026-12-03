@@ -17,7 +17,7 @@ export default function ColourPage() {
       <PageHead
         kicker="Identity"
         title={<Rich value={['Ink and bone, ', 'lit at dusk.']} />}
-        lead="Itqan Rose is the signal. The dusk gradient is the light: on the symbol, on one highlighted phrase per view, and as fields behind photography. Everything else stays ink and bone."
+        lead="Itqan Rose is the signal. The dusk gradient is the light of the symbol and of covers, and ember lifts one highlighted phrase per view. Everything else stays ink and bone."
       />
       <Section title="Core">
         <Swatches items={CORE_COLOURS} />
@@ -33,7 +33,7 @@ export default function ColourPage() {
               <div className="pt-grad" style={{ background: g.css }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'baseline', flexWrap: 'wrap' }}>
                 <span>
-                  <b>{g.name}</b> <span style={{ color: 'var(--mute)' }}>· {g.use}</span>
+                  <b>{g.name}</b> <span style={{ color: 'var(--mute)' }}>{g.use}</span>
                 </span>
                 <CopyButton text={g.css} label="Copy CSS" />
               </div>
@@ -49,8 +49,8 @@ export default function ColourPage() {
         <Rules
           items={[
             { title: 'Start dark', body: 'Pages, slides and covers start on ink. Bone is for documents and print.' },
-            { title: 'One highlight per view', body: 'One phrase in the dusk gradient per screen or slide. The rest stays bone.' },
-            { title: 'Rose is a signal, not a fill', body: 'Primary buttons, the dot, kickers. Never large rose backgrounds behind body text.' },
+            { title: 'One highlight per view', body: 'One phrase in ember per screen or slide. The rest stays bone. Dusk belongs to the symbol and to covers.' },
+            { title: 'Rose is a signal, not a fill', body: 'Primary buttons, the dot, links and key figures. Never large rose backgrounds behind body text.' },
             { title: 'On light grounds', body: 'Use Rose Deep for rose text and ember instead of dusk, because sand disappears on bone.' },
           ]}
         />

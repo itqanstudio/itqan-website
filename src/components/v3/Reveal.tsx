@@ -16,6 +16,8 @@ export function Reveal() {
     const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]')).filter(
       (el) => el.getBoundingClientRect().top > vh,
     );
+    // The hidden state only exists under html.js, so a page whose script never ran shows everything.
+    document.documentElement.classList.add('js');
     targets.forEach((el) => el.classList.add('reveal'));
     const stops = targets.map((el) =>
       inView(

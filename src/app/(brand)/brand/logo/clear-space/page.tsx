@@ -43,7 +43,7 @@ export default function ClearSpacePage() {
       <Section title="Construction">
         <figure className="pt-stage ink">
           <ConstructionGrid />
-          <figcaption>Dashed line · minimum clear space, two modules on every side</figcaption>
+          <figcaption>The dashed line is the minimum clear space: two modules on every side</figcaption>
         </figure>
       </Section>
       <Section title="Rules">

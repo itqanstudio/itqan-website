@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import type { BookingCopy } from '@/content/v3/booking';
+import { Chevron } from '../brand';
 import { dayLabel, groupByDay, timeLabel, type DayGroup } from './slots-view';
 
 interface SlotPickerProps {
@@ -40,9 +41,7 @@ export function SlotPicker({ t, lang, slots, tz, selected, notice, onPick }: Slo
       <div className="bk-step">{t.steps.day}</div>
       <div className="bk-days-wrap">
         <button type="button" className="bk-page" onClick={() => setPage((p) => Math.max(0, p - 1))} disabled={page === 0} aria-label={t.prevWeek}>
-          <span className="arr" style={{ transform: lang === 'ar' ? 'none' : 'scaleX(-1)' }} aria-hidden="true">
-            →
-          </span>
+          <Chevron back />
         </button>
         <div className="bk-days" role="group" aria-label={t.steps.day}>
           {visible.map((d) => {
@@ -58,9 +57,7 @@ export function SlotPicker({ t, lang, slots, tz, selected, notice, onPick }: Slo
           })}
         </div>
         <button type="button" className="bk-page" onClick={() => setPage((p) => Math.min(pages - 1, p + 1))} disabled={page >= pages - 1} aria-label={t.nextWeek}>
-          <span className="arr" style={{ transform: lang === 'ar' ? 'scaleX(-1)' : 'none' }} aria-hidden="true">
-            →
-          </span>
+          <Chevron />
         </button>
       </div>
       <div className="bk-step">{t.steps.time}</div>

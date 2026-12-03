@@ -38,7 +38,7 @@ export default function CompositionPage() {
       <Section title="Rules">
         <Rules
           items={[
-            { title: 'Kicker, heading, lead', body: 'Every section opens with a mono kicker in rose, a heading with one highlighted phrase, and an optional lead in Mute.' },
+            { title: 'Heading, then lead', body: 'A section opens with its heading and an optional lead in Mute. No eyebrow above it: the heading says what the section is.' },
             { title: 'Cells, not cards', body: 'Content sits in cells separated by 1 px Line rules. Corners are square; radius is for buttons only, 6 px.' },
             { title: 'Light from one corner', body: 'The rose glow rises from the bottom-left. Never a centred spotlight, never two glows on one screen.' },
             { title: 'Measure', body: '1240 px content width on the web, text columns no wider than 72 characters.' },

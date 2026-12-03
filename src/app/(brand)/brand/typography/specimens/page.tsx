@@ -42,7 +42,7 @@ export default function SpecimensPage() {
               <b>Geist Mono 400</b>
             </div>
             <p className="pt-glyphs" style={{ fontFamily: 'var(--mono)', fontWeight: 400, fontSize: 'clamp(20px, 3vw, 32px)' }}>
-              0123456789 $ € £ % · AGENT REGION MODEL
+              0123456789 $ € £ % #EF3A78 14:02
             </p>
           </div>
           <div>

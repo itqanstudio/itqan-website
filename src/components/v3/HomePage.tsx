@@ -1,6 +1,6 @@
 import type { SiteDict } from '@/content/v3/types';
 import { SITE_URL, WEBSITE_ID, jsonLdString } from '@/lib/v3/seo';
-import { Build, Faq, Hero, How, Industries, RunSection, Security, Strip } from './sections';
+import { Build, Faq, Hero, How, Industries, RunSection, Security } from './sections';
 import { Company, Cta, Work } from './sections-company';
 // This page takes part in the card-to-case-page move: the opt-in must be in the <head>.
 import '@/styles/v3/carry-opt-in.css';
@@ -22,7 +22,6 @@ export function HomePage({ t }: { t: SiteDict }) {
   return (
     <>
       <Hero t={t} />
-      <Strip t={t} />
       <Industries t={t} />
       <RunSection t={t} />
       <Build t={t} />
