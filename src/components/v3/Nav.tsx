@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import { AnimatePresence, motion, useDragControls, useReducedMotion, type PanInfo } from 'framer-motion';
 import type { SiteDict } from '@/content/v3/types';
 import { counterpartPath } from '@/lib/v3/seo';
+import { BookLink } from './BookLink';
 import { Lockup } from './brand';
 
 interface NavProps {
@@ -117,9 +118,9 @@ export function Nav({ t, lang }: NavProps) {
           <a className="lang" href={other} lang={lang === 'en' ? 'ar' : 'en'} hrefLang={lang === 'en' ? 'ar' : 'en'} aria-label={t.switchLabel}>
             {t.switchTo}
           </a>
-          <Link className="btn pri nav-cta" href={bookHref} data-umami-event="cta-briefing" data-umami-event-place="nav">
+          <BookLink className="btn pri nav-cta" href={bookHref} data-umami-event="cta-briefing" data-umami-event-place="nav">
             {t.cta}
-          </Link>
+          </BookLink>
           <button
             ref={buttonRef}
             type="button"
@@ -188,9 +189,9 @@ export function Nav({ t, lang }: NavProps) {
                 ))}
               </ul>
               <div className="btns">
-                <Link className="btn pri" href={bookHref} data-umami-event="cta-briefing" data-umami-event-place="nav" onClick={() => setOpen(false)}>
+                <BookLink carry={false} className="btn pri" href={bookHref} data-umami-event="cta-briefing" data-umami-event-place="nav" onClick={() => setOpen(false)}>
                   {t.cta}
-                </Link>
+                </BookLink>
                 <a className="btn" href={other} lang={lang === 'en' ? 'ar' : 'en'} hrefLang={lang === 'en' ? 'ar' : 'en'}>
                   {t.switchTo}
                 </a>

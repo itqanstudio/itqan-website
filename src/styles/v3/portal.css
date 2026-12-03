@@ -11,8 +11,8 @@
 .pt-top a.site { font-size: 14px; color: var(--mute); text-decoration: none; }
 .pt-top a.site:hover { color: var(--bone); }
 .pt-menu { display: none; background: transparent; border: 1px solid var(--line2); color: var(--bone); border-radius: 6px; padding: 7px 12px; font-size: 14px; cursor: pointer; }
-.pt-body { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: calc(100dvh - 60px); }
-.pt-side { position: sticky; top: 60px; height: calc(100dvh - 60px); overflow: auto; border-inline-end: 1px solid var(--line); padding: 24px 18px 40px; }
+.pt-body { display: grid; grid-template-columns: 264px minmax(0, 1fr); min-height: calc(100dvh / var(--k, 1) - 60px); }
+.pt-side { position: sticky; top: 60px; height: calc(100dvh / var(--k, 1) - 60px); overflow: auto; border-inline-end: 1px solid var(--line); padding: 24px 18px 40px; }
 .pt-side h2 { font-size: 13px; letter-spacing: 0; line-height: 1.4; color: var(--dim); font-weight: 500; margin: 22px 10px 6px; }
 /* Each group is its own div, so only the first group's heading sits flush at the top. */
 .pt-side > div:first-of-type > h2 { margin-top: 0; }

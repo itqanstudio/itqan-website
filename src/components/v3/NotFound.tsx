@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import type { Lang } from '@/content/v3/types';
+import { BookLink } from './BookLink';
 import { Symbol } from './brand';
+// The "Book a briefing" button here grows into the booking page: the opt-in must be in the <head>.
+import '@/styles/v3/carry-opt-in.css';
 
 const COPY = {
   en: { title: 'This page does not exist.', body: 'The site changed in October 2026. Most old pages now live on the home page.', home: 'Go to the home page', book: 'Book a briefing' },
@@ -22,9 +25,9 @@ export function NotFound({ lang }: { lang: Lang }) {
           <Link className="btn pri" href={prefix || '/'}>
             {t.home}
           </Link>
-          <Link className="btn" href={`${prefix}/book`}>
+          <BookLink className="btn" href={`${prefix}/book`}>
             {t.book}
-          </Link>
+          </BookLink>
         </div>
         <p className="k">404</p>
       </div>

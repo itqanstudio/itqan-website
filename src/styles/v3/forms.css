@@ -69,7 +69,7 @@
 @keyframes fm-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* thank-you */
-.ty { position: relative; overflow: hidden; min-height: 72vh; display: grid; place-items: center; text-align: center; padding: clamp(56px, 8vw, 112px) 0; border-bottom: 1px solid var(--line); }
+.ty { position: relative; overflow: hidden; min-height: calc(72vh / var(--k, 1)); display: grid; place-items: center; text-align: center; padding: clamp(56px, 8vw, 112px) 0; border-bottom: 1px solid var(--line); }
 .ty::before { content: ''; position: absolute; inset: 0; background: radial-gradient(70% 90% at 50% 120%, var(--rose-halo), transparent 70%); pointer-events: none; }
 .ty .wrap { position: relative; display: grid; gap: 22px; justify-items: center; }
 .ty h1 { font-size: clamp(44px, 7vw, 96px); letter-spacing: -0.055em; line-height: 0.95; }

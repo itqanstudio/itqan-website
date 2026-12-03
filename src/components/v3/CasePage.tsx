@@ -1,6 +1,6 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import type { CaseDetail, SiteDict } from '@/content/v3/types';
+import { BookLink } from './BookLink';
 import { Chevron, Parts, Rich } from './brand';
 import { CaseBack } from './CaseBack';
 import { Quote, Stats } from './sections-company';
@@ -91,9 +91,9 @@ export function CasePage({ t, c }: { t: SiteDict; c: CaseDetail }) {
           </div>
           <div className="cnext">
             <div className="btns">
-              <Link className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="case">
+              <BookLink className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="case">
                 {t.caseNav.cta}
-              </Link>
+              </BookLink>
               {c.external && (
                 <a className="btn" href={c.external.href} target="_blank" rel="noopener noreferrer">
                   {c.external.label}

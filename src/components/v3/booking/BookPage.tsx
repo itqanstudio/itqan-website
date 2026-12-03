@@ -7,6 +7,8 @@ import { ipFromHeaders } from '@/lib/scheduling/http';
 import { Rich } from '../brand';
 import { BookingWidget } from './BookingWidget';
 import '@/styles/v3/book.css';
+// A pressed "Book a briefing" button grows into this page's panel: the opt-in must be in the <head>.
+import '@/styles/v3/carry-opt-in.css';
 
 interface BookPageProps {
   lang: Lang;

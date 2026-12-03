@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { SiteDict, Stat } from '@/content/v3/types';
 import { caseCardId, caseCarryName } from '@/lib/v3/carry';
 import { STUDIO_EMAIL } from '@/lib/v3/seo';
+import { BookLink } from './BookLink';
 import { Lockup, Parts, Rich, Symbol, splitParts } from './brand';
 import { bookHref } from './sections';
 
@@ -163,9 +164,9 @@ export function Cta({ t }: Props) {
           <Rich value={s.title} />
         </h2>
         <p className="lead">{s.lead}</p>
-        <Link className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="bottom">
+        <BookLink className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="bottom">
           {s.button}
-        </Link>
+        </BookLink>
         <p className="mail">
           {s.or}{' '}
           <a href={`mailto:${STUDIO_EMAIL}`} lang="en" dir="ltr">

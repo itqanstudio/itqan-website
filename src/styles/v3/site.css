@@ -61,6 +61,19 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.045em; line-hei
 p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 button { font: inherit; }
 .wrap { max-width: 1240px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 48px); }
+/* Wide windows (4 Dec 2026). The design is drawn for a 1440 laptop: on a 1920 desktop or a 3440
+   ultrawide the 1240 measure sat in the middle with empty page either side. From 1600 up the whole
+   page is scaled by --k, the smaller of how much wider and how much taller the window is than
+   1600 by 900 (so a wide, short window never pushes the first screen below the fold), capped at
+   1.6; and the measure grows to 86% of the window, the share it has on a laptop. tan(atan2())
+   divides two lengths into a number; a browser without it or without zoom keeps the 1240 layout. */
+/* A height written in viewport units is scaled with everything else, so the few that exist divide
+   by --k (`calc(70vh / var(--k, 1))`): .nf here, .ty in forms.css, the portal's side column. */
+@media (min-width: 1600px) {
+  :root { --k: clamp(1, min(tan(atan2(100vw, 1600px)), tan(atan2(100vh, 900px))), 1.6); }
+  body { zoom: var(--k); }
+  .wrap { max-width: max(1240px, 86%); }
+}
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .skip { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 100; background: var(--rose); color: var(--ink); padding: 10px 14px; border-radius: 6px; text-decoration: none; font-weight: 500; }
 .skip:focus { top: 12px; }
@@ -407,6 +420,16 @@ nav.n { view-transition-name: site-nav; }
 :root[dir='rtl']::view-transition-new(.case-title) { object-position: right top; }
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: 0.28s; }
+/* A pressed "Book a briefing" button grows into the booking panel and Back shrinks the panel into
+   the button (BookLink.tsx, `.bk-card` in book.css). These rules live here and not in book.css: the
+   page being shown styles the move, and on the way back that page never loads book.css. Each side
+   keeps its own size at the box's starting corner, so neither the button's words nor the panel are
+   stretched. The box sits above the nav bar's layer: the nav's own button is one place it starts. */
+::view-transition-group(book-cta) { animation-duration: 0.42s; animation-timing-function: var(--spring); overflow: clip; z-index: 2; }
+::view-transition-old(book-cta),
+::view-transition-new(book-cta) { height: 100%; object-fit: none; object-position: left top; }
+:root[dir='rtl']::view-transition-old(book-cta),
+:root[dir='rtl']::view-transition-new(book-cta) { object-position: right top; }
 .cbody { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(24px, 5vw, 80px); }
 @media (max-width: 900px) { .cbody { grid-template-columns: 1fr; } }
 .cbody h2 { font-size: clamp(28px, 3vw, 40px); }
@@ -435,7 +458,7 @@ nav.n { view-transition-name: site-nav; }
 .legal .prose a { color: var(--bone); }
 
 /* 404 */
-.nf { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 48px 16px; }
+.nf { min-height: calc(70vh / var(--k, 1)); display: grid; place-items: center; text-align: center; padding: 48px 16px; }
 .nf .wrap { display: grid; gap: 20px; justify-items: center; }
 .nf .sym { width: 64px; }
 .nf h1 { font-size: clamp(40px, 6vw, 72px); }

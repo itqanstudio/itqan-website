@@ -11,6 +11,40 @@
  * Chrome 126, Safari 18.2; other browsers load the page as before.
  */
 
+/**
+ * The name a pressed "Book a briefing" button shares with the booking page's panel
+ * (BookLink.tsx names the button, book.css names the panel), so the button grows into the panel.
+ */
+export const BOOK_CARRY_NAME = 'book-cta';
+
+interface ClickLike {
+  button: number;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+}
+
+/** A plain left click: the page itself is about to change, not a new tab or a download. */
+export function isPlainClick(event: ClickLike): boolean {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+/**
+ * True when a link leads to the page that is already open (another query or hash of it). The
+ * booking page's own "Book a briefing" button must not take the shared name: the panel on that same
+ * page holds it, and two holders of one name cancel the browser's transition.
+ */
+export function leadsToThisPage(href: string, currentUrl: string): boolean {
+  try {
+    const target = new URL(href, currentUrl);
+    const current = new URL(currentUrl);
+    return target.origin === current.origin && target.pathname.replace(/\/$/, '') === current.pathname.replace(/\/$/, '');
+  } catch {
+    return false;
+  }
+}
+
 export type CarryPart = 'image' | 'title';
 
 /** The name one case's picture or title carries on both pages. Unique per page: one name per slug. */

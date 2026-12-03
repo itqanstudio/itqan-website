@@ -19,6 +19,71 @@ Ibrahim's call on 4 Dec: "End at Rose Deep". Dusk's last stop is Rose Deep #C218
 - Brand repo: commits e35226c and 87bd90e on `feat/kit-brand-refine-2026-12-03` (not pushed).
 - Pushing this branch to main deploys production: waits for his go.
 
+## 2026-12-04: wide screens and the Book buttons (branch fix/wide-screens-book-carry, worktree ../itqan-website-carry, on top of main bbd6886, NOT pushed)
+
+Ibrahim on 4 Dec, on his 3440 px monitor: "it's not full width" and "when I click the buttons, there's
+nothing that is happening". Both were true on live (main `22be402`): the page sat in a 1240 px column,
+and the carry work of 2 Dec (`7127f73`, live) only covered the two work cards and the phone menu.
+Work file: `agent-work/completed/` (or `agent-work/`) `20261203213711_wide_screens_book_carry.md`.
+
+### What was done
+- **Wide windows** (`src/styles/v3/site.css`, after `.wrap`): from 1600 px the body is scaled with CSS
+  `zoom` by `--k = clamp(1, min(100vw / 1600px, 100vh / 900px), 1.6)` and `.wrap` grows to
+  `max(1240px, 86%)`. Nothing changes under 1600 px. Measured: 1440 wrap 1240; 1920 x 1300 wrap 1651;
+  3440 x 1300 wrap 2958; no sideways scroll. The scale is height-aware so a wide, short window does not
+  blow the hero past the fold.
+- **Book buttons carry** (`src/components/v3/BookLink.tsx`, new): every "Book a briefing" button is a
+  plain `<a>` (not `next/link`), names itself `book-cta` as it is pressed, and the booking panel
+  (`.bk-card` in `book.css`) carries the same name, so the browser's cross-document view transition
+  grows the button into the panel and Back shrinks it again. `booking/BookPage.tsx` and `NotFound.tsx`
+  now import `carry-opt-in.css`. Used in `sections.tsx` (hero, security), `sections-company.tsx`
+  (bottom), `CasePage.tsx`, `NotFound.tsx`, `Nav.tsx` (bar button; the phone menu's button passes
+  `carry={false}` because it is on its way out as it is pressed).
+- Helpers and tests in `src/lib/v3/carry.ts` / `carry.test.ts`: `BOOK_CARRY_NAME`, `isPlainClick`,
+  `leadsToThisPage` (the booking page's own nav button must not take the name: the panel holds it).
+
+### Checks (4 Dec, production build on :3118, headless Chrome)
+- Forward and Back both report a view transition with a `book-cta` group for: hero, nav, security,
+  bottom (home), the case page button, Arabic hero and nav, 390 px and 3440 px. The name is taken off
+  the button after the return. Reduced motion: no transition, plain load. Phone menu button: plain
+  load, menu closed on Back. The work-card carry still runs.
+- **Still cuts:** Back onto a 404 page (a 404 is not kept in the back cache and its stylesheet is not
+  in the head on a fresh load); a booking page reached by a soft navigation.
+- The hero pixel field still answers under the pointer at 3440 (pictures before and after).
+- `tsc` clean; `npm test` 348 unit plus brand, prune and 53/53 routing; `npm run build` passes;
+  radius-audit on /, /book, /ar, /ar/book, /work/nexilink at 390, 1440, 3440: 0 FAIL (a 404 page
+  cannot be audited). `npm run lint` is still not configured.
+
+### Review (4 Dec, code-reviewer): 0 CRITICAL, 0 HIGH, 5 MEDIUM, 4 LOW
+- Fixed: the `::view-transition-*(book-cta)` rules live in `site.css`, not `book.css` (the page you come
+  Back to does not load `book.css`, so the return had no styling); heights written in `vh` are divided
+  by the scale (`.nf`, `.ty`, the brand portal's side column: `calc(70vh / var(--k, 1))`), or a zoomed
+  page grew taller than the window; BookLink leaves links with `target` or `download` alone and clears
+  its name on `pageshow` in browsers without `pagereveal`.
+- Rechecked after the fixes: forward and Back carry for hero, nav, bottom and the case page in English
+  and Arabic at 1440 and 3440; `/brand`, `/brand/colour`, `/thank-you` and a 404 at 1440 and 3440 show
+  no sideways scroll; radius-audit 0 FAIL on /, /book, /ar/book, /thank-you, /work/nexilink, /brand at
+  390, 1440, 3440 (the site is square-cornered, so there are no nested pairs or pills to fail).
+- Left as they are, on purpose: a Book button is a plain `<a>`, so /book is a full page load with no
+  prefetch (that is what makes the carry possible; measured cost is one document request); pointer
+  maths under `zoom` was checked in Chrome only, not Safari or old Chrome; `carry.test.ts` pins the
+  wiring by reading source text; a navigation cancelled mid-press can leave the name on a button until
+  the next page reveal.
+- Seen, not changed: the brand portal (`/brand`) keeps its docs layout at 3440: a side column and a
+  left-aligned content column about 1160 px wide (scaled), empty to the right. It was not part of what
+  he asked for.
+
+### Rules and traps
+- A new viewport-height value in any v3 stylesheet must be written `calc(Nvh / var(--k, 1))`.
+- A view transition only shows on a production build here: in `next dev` the opt-in stylesheet lands
+  too late. Use the `itqan-website-carry-prod` launch entry (:3118) after `npm run build`.
+- Two holders of one `view-transition-name` cancel the transition. BookLink clears the others on press.
+- Local /book shows "Booking is paused" because there is no CRM secret locally; that is expected.
+
+### Left to do
+- Push needs Ibrahim's go (a push to main deploys production). Ship it after the CRM and shareefi.co
+  shared-availability changes, or on its own: it does not depend on them.
+
 ## 2026-12-03: redesign with the design kit (branch feat/kit-redesign-2026-12-03, LIVE since 4 Dec 2026 as main 22be402)
 
 Every page restyled with the kit installed on 3 Dec 2026 (Hallmark audit and lint, Hairline). Routes,

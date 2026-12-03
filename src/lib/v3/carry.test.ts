@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cameFromHome, caseCardHref, caseCardId, caseCarryName, homePath } from './carry';
+import { BOOK_CARRY_NAME, cameFromHome, caseCardHref, caseCardId, caseCarryName, homePath, isPlainClick, leadsToThisPage } from './carry';
 
 const ORIGIN = 'https://itqanstudio.com';
 
@@ -54,6 +54,76 @@ describe('cameFromHome', () => {
 
   it('is false for an address it cannot read', () => {
     expect(cameFromHome('http://[bad', '', ORIGIN, '/', 2)).toBe(false);
+  });
+});
+
+describe('a click that changes the page', () => {
+  const plain = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false };
+
+  it('is a left click with no key held', () => {
+    expect(isPlainClick(plain)).toBe(true);
+  });
+
+  it('is not a middle click or a click that opens a new tab, a new window or a download', () => {
+    expect(isPlainClick({ ...plain, button: 1 })).toBe(false);
+    for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey'] as const) expect(isPlainClick({ ...plain, [key]: true })).toBe(false);
+  });
+});
+
+describe('a link to the page that is already open', () => {
+  it('is the same path, whatever the query, the hash or a closing slash', () => {
+    expect(leadsToThisPage('/book', `${ORIGIN}/book`)).toBe(true);
+    expect(leadsToThisPage('/book?topic=security', `${ORIGIN}/book/`)).toBe(true);
+    expect(leadsToThisPage('/ar/book#top', `${ORIGIN}/ar/book?with=ibrahim`)).toBe(true);
+  });
+
+  it('is not another page, another language or another site', () => {
+    expect(leadsToThisPage('/book', `${ORIGIN}/`)).toBe(false);
+    expect(leadsToThisPage('/ar/book', `${ORIGIN}/book`)).toBe(false);
+    expect(leadsToThisPage('https://example.com/book', `${ORIGIN}/book`)).toBe(false);
+  });
+
+  it('is false for an address it cannot read', () => {
+    expect(leadsToThisPage('/book', 'not an address')).toBe(false);
+  });
+});
+
+describe('the booking buttons', () => {
+  const read = (file: string) => readFileSync(path.resolve(__dirname, '../../components/v3', file), 'utf8');
+  const bookCss = readFileSync(path.resolve(__dirname, '../../styles/v3/book.css'), 'utf8');
+
+  it('are plain links through BookLink on every page, never next/link, so the browser can carry them', () => {
+    for (const file of ['sections.tsx', 'sections-company.tsx', 'CasePage.tsx', 'Nav.tsx', 'NotFound.tsx']) {
+      const source = read(file);
+      expect(source, file).toContain('<BookLink ');
+      expect(source, file).not.toMatch(/<Link [^>]*(bookHref|\/book)/);
+    }
+    expect(read('BookLink.tsx')).toMatch(/<a ref=\{ref\} href=\{href\}/);
+  });
+
+  it('share one name with the booking panel, which the page it opens opts in for', () => {
+    expect(BOOK_CARRY_NAME).toBe('book-cta');
+    expect(bookCss).toContain(`.bk-card { view-transition-name: ${BOOK_CARRY_NAME}; }`);
+    for (const file of ['booking/BookPage.tsx', 'NotFound.tsx']) expect(read(file), file).toContain("import '@/styles/v3/carry-opt-in.css';");
+  });
+
+  it('leave the phone menu\'s button out: it is on its way out as it is pressed', () => {
+    expect(read('Nav.tsx')).toMatch(/<BookLink carry=\{false\}[^>]*onClick=\{\(\) => setOpen\(false\)\}/);
+  });
+
+  it('style the move in the site-wide sheet, so the way back (a page without book.css) looks the same', () => {
+    const siteCss = readFileSync(path.resolve(__dirname, '../../styles/v3/site.css'), 'utf8');
+    expect(bookCss).not.toContain('::view-transition');
+    const group = siteCss.match(/::view-transition-group\(book-cta\) \{[^}]*animation-duration: ([\d.]+)s[^}]*\}/);
+    expect(group).not.toBeNull();
+    expect(Number(group?.[1])).toBeLessThanOrEqual(0.5);
+    // Neither side is stretched: each keeps its size at the starting corner, mirrored in Arabic.
+    expect(siteCss).toMatch(/::view-transition-new\(book-cta\) \{[^}]*object-fit: none; object-position: left top;/);
+    expect(siteCss).toMatch(/:root\[dir='rtl'\]::view-transition-new\(book-cta\) \{ object-position: right top; \}/);
+  });
+
+  it('never take the name on a link that opens elsewhere or downloads', () => {
+    expect(read('BookLink.tsx')).toMatch(/if \(\(target && target !== '_self'\) \|\| download\) return;/);
   });
 });
 

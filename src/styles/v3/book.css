@@ -14,6 +14,11 @@ html[lang='ar'] .bk h1 { line-height: 1.25; }
 .bk-what ol { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 8px; color: var(--bone); }
 .bk-sec { border-inline-start: 3px solid var(--rose); padding-inline-start: 14px; color: var(--bone); }
 .bk-card { border: 1px solid var(--line2); background: var(--glass); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: clamp(18px, 3vw, 28px); display: grid; gap: 18px; min-height: 420px; }
+/* Carry, don't cut: a pressed "Book a briefing" button grows into this panel, and the browser's
+   Back shrinks the panel into that button (BookLink.tsx names the button as it is pressed). How
+   the move looks is in site.css, because the page being shown styles it and on the way back that
+   is a page that does not load this file. */
+.bk-card { view-transition-name: book-cta; }
 .bk-head { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px 16px; outline: none; }
 .bk-with { margin-inline-end: auto; font-size: 14px; color: var(--bone); }
 .bk-tz { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mute); }

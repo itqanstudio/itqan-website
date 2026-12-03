@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import type { SiteDict } from '@/content/v3/types';
 import { isIconName } from '@/lib/v3/brand';
 import { Parts, PixelIcon, Rich, splitParts } from './brand';
 import { PixelField } from './PixelField';
 import { AgentRun } from './AgentRun';
+import { BookLink } from './BookLink';
 import { VaultFigure } from './VaultFigure';
 
 interface Props {
@@ -31,9 +31,9 @@ export function Hero({ t }: Props) {
           </h1>
           <p className="lead">{h.lead}</p>
           <div className="btns">
-            <Link className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="hero">
+            <BookLink className="btn pri" href={bookHref(t)} data-umami-event="cta-briefing" data-umami-event-place="hero">
               {h.primary}
-            </Link>
+            </BookLink>
             <a className="btn" href="#security">
               {h.secondary}
             </a>
@@ -215,9 +215,9 @@ export function Security({ t }: Props) {
         </div>
         <div className="review">
           <p>{s.review}</p>
-          <Link className="btn" href={bookHref(t, 'security')} data-umami-event="cta-briefing" data-umami-event-place="security">
+          <BookLink className="btn" href={bookHref(t, 'security')} data-umami-event="cta-briefing" data-umami-event-place="security">
             {s.reviewCta}
-          </Link>
+          </BookLink>
         </div>
       </div>
     </section>
