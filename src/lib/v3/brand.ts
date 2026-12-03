@@ -25,7 +25,7 @@ export const DUSK_STOPS: readonly (readonly [offset: number, color: string])[] =
   [0.3, '#F89A5B'],
   [0.55, '#F4664F'],
   [0.8, '#EF3A78'],
-  [1, '#9B3FA0'],
+  [1, '#C2185B'],
 ];
 
 const DUSK_RGB: readonly (readonly [number, readonly [number, number, number]])[] = [
@@ -33,7 +33,7 @@ const DUSK_RGB: readonly (readonly [number, readonly [number, number, number]])[
   [0.3, [248, 154, 91]],
   [0.55, [244, 102, 79]],
   [0.8, [239, 58, 120]],
-  [1, [155, 63, 160]],
+  [1, [194, 24, 91]],
 ];
 
 /** One module per cell, in drawing order; index 0 is the dot. */
@@ -56,7 +56,7 @@ export function cellColor(x: number, y: number): string {
       return `rgb(${mix(0)},${mix(1)},${mix(2)})`;
     }
   }
-  return '#9B3FA0';
+  return '#C2185B';
 }
 
 /**

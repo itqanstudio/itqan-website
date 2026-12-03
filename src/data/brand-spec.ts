@@ -31,7 +31,7 @@ export const DUSK_COLOURS: readonly Swatch[] = [
   { name: 'Apricot', hex: '#F89A5B', fg: '#0B0A0D', role: 'Second stop of the dusk run.' },
   { name: 'Coral', hex: '#F4664F', fg: '#0B0A0D', role: 'Third stop of the dusk run.' },
   { name: 'Rose', hex: '#EF3A78', fg: '#0B0A0D', role: 'Fourth stop, the same Itqan Rose.' },
-  { name: 'Orchid', hex: '#9B3FA0', fg: '#F5F1EA', role: 'The outer edge of the dusk run.' },
+  { name: 'Rose Deep', hex: '#C2185B', fg: '#F5F1EA', role: 'The outer edge of the dusk run, and rose text on bone.' },
 ];
 
 export const UI_GREYS: readonly Swatch[] = [
@@ -47,7 +47,7 @@ export interface Gradient {
 }
 
 /** The symbol's own light. The portal shows it as a specimen; pages use it only on the symbol and covers. */
-export const DUSK_CSS = 'linear-gradient(100deg, #F5D3A1 0%, #F89A5B 28%, #F4664F 52%, #EF3A78 76%, #9B3FA0 100%)';
+export const DUSK_CSS = 'linear-gradient(100deg, #F5D3A1 0%, #F89A5B 28%, #F4664F 52%, #EF3A78 76%, #C2185B 100%)';
 
 export const GRADIENTS: readonly Gradient[] = [
   {
@@ -83,7 +83,7 @@ export const PAIRINGS: readonly Pairing[] = [
   { fg: 'Ink', bg: 'Bone', fgHex: '#0B0A0D', bgHex: '#F5F1EA', ratio: 17.54, ok: true, note: 'Documents and print.' },
   { fg: 'Rose Deep', bg: 'Bone', fgHex: '#C2185B', bgHex: '#F5F1EA', ratio: 5.22, ok: true, note: 'Rose text on light grounds.' },
   { fg: 'Ink', bg: 'Sand', fgHex: '#0B0A0D', bgHex: '#F5D3A1', ratio: 13.84, ok: true, note: 'Ink on any dusk stop up to coral.' },
-  { fg: 'Bone', bg: 'Orchid', fgHex: '#F5F1EA', bgHex: '#9B3FA0', ratio: 5.16, ok: true, note: 'Light text only on the orchid end.' },
+  { fg: 'Bone', bg: 'Rose Deep', fgHex: '#F5F1EA', bgHex: '#C2185B', ratio: 5.22, ok: true, note: 'Light text only on the Rose Deep end of dusk.' },
   { fg: 'Itqan Rose', bg: 'Bone', fgHex: '#EF3A78', bgHex: '#F5F1EA', ratio: 3.36, ok: false, note: 'Too light for text. Use Rose Deep.' },
   { fg: 'Bone', bg: 'Itqan Rose', fgHex: '#F5F1EA', bgHex: '#EF3A78', ratio: 3.36, ok: false, note: 'Never white or bone text on rose.' },
   { fg: 'Sand', bg: 'Bone', fgHex: '#F5D3A1', bgHex: '#F5F1EA', ratio: 1.27, ok: false, note: 'Invisible. On light grounds use ember, not dusk.' },
@@ -195,6 +195,11 @@ export const COPY_LIBRARY: readonly CopyItem[] = [
 ];
 
 export const BRAND_UPDATES: readonly { date: string; title: string; body: string }[] = [
+  {
+    date: '4 Dec 2026',
+    title: 'Dusk ends at Rose Deep',
+    body: 'The last stop of the dusk run is now Rose Deep #C2185B instead of orchid #9B3FA0, so the whole gradient stays in one warm family from sand to a darker rose. The symbol looks the same, because none of its modules reaches the last stop; the change shows on the dusk tile, covers, gradient bars and the pixel field. Every file here that uses the dusk gradient was made again with the new stop. The shape of the symbol, the rose dot, the wordmark and the fonts are unchanged.',
+  },
   {
     date: '3 Dec 2026',
     title: 'Labels move to Geist, the highlight moves to ember',

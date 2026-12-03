@@ -23,7 +23,7 @@
   --bone: #f5f1ea; --mute: #a79fa8; --dim: #8e8692;
   /* A field's edge: 3.4:1 on --ink2, so inputs read as inputs. */
   --edge: #6e6672;
-  --rose: #ef3a78; --rose-deep: #c2185b; --coral: #f4664f; --apricot: #f89a5b; --sand: #f5d3a1; --orchid: #9b3fa0;
+  --rose: #ef3a78; --rose-deep: #c2185b; --coral: #f4664f; --apricot: #f89a5b; --sand: #f5d3a1;
   --ok: #7fd1a8; --err: #ff8a80;
   --scrim: rgba(11, 10, 13, 0.88);
   --scrim-soft: rgba(11, 10, 13, 0.6);

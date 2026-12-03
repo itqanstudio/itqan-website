@@ -450,7 +450,7 @@
       "name": "V3 Rule",
       "slug": "v3-rule",
       "format": "png",
-      "bytes": 282,
+      "bytes": 281,
       "sourceName": "v3-rule.png",
       "src": "/brand/itqan-studio/signature/v3-rule.png",
       "width": 1040,
@@ -476,7 +476,7 @@
       "name": "Itqan Sticker 02 Symbol Tile",
       "slug": "itqan-sticker-02-symbol-tile",
       "format": "png",
-      "bytes": 596238,
+      "bytes": 588285,
       "sourceName": "itqan-sticker-02-symbol-tile.png",
       "src": "/brand/itqan-studio/sticker/itqan-sticker-02-symbol-tile.png",
       "width": 1200,
@@ -528,7 +528,7 @@
       "name": "Itqan Sticker 06 Icon Shield",
       "slug": "itqan-sticker-06-icon-shield",
       "format": "png",
-      "bytes": 648179,
+      "bytes": 638904,
       "sourceName": "itqan-sticker-06-icon-shield.png",
       "src": "/brand/itqan-studio/sticker/itqan-sticker-06-icon-shield.png",
       "width": 1200,
@@ -541,7 +541,7 @@
       "name": "Itqan Sticker 07 Icon Buildings",
       "slug": "itqan-sticker-07-icon-buildings",
       "format": "png",
-      "bytes": 627673,
+      "bytes": 620005,
       "sourceName": "itqan-sticker-07-icon-buildings.png",
       "src": "/brand/itqan-studio/sticker/itqan-sticker-07-icon-buildings.png",
       "width": 1200,
@@ -554,7 +554,7 @@
       "name": "Itqan Sticker 08 Icon Store",
       "slug": "itqan-sticker-08-icon-store",
       "format": "png",
-      "bytes": 635285,
+      "bytes": 626340,
       "sourceName": "itqan-sticker-08-icon-store.png",
       "src": "/brand/itqan-studio/sticker/itqan-sticker-08-icon-store.png",
       "width": 1200,
@@ -567,7 +567,7 @@
       "name": "Itqan Sticker 09 Icon Coffee",
       "slug": "itqan-sticker-09-icon-coffee",
       "format": "png",
-      "bytes": 642389,
+      "bytes": 633528,
       "sourceName": "itqan-sticker-09-icon-coffee.png",
       "src": "/brand/itqan-studio/sticker/itqan-sticker-09-icon-coffee.png",
       "width": 1200,
@@ -580,7 +580,7 @@
       "name": "Itqan Sticker 10 Line",
       "slug": "itqan-sticker-10-line",
       "format": "png",
-      "bytes": 147971,
+      "bytes": 147981,
       "sourceName": "itqan-sticker-10-line.png",
       "src": "/brand/itqan-studio/sticker/itqan-sticker-10-line.png",
       "width": 1200,
@@ -593,28 +593,28 @@
       "category": "logo",
       "href": "/brand/bundles/itqan-studio-logo.zip",
       "count": 26,
-      "bytes": 1786440
+      "bytes": 1786434
     },
     {
       "brand": "itqan-studio",
       "category": "signature",
       "href": "/brand/bundles/itqan-studio-signature.zip",
       "count": 9,
-      "bytes": 26164
+      "bytes": 26166
     },
     {
       "brand": "itqan-studio",
       "category": "sticker",
       "href": "/brand/bundles/itqan-studio-sticker.zip",
       "count": 10,
-      "bytes": 3882242
+      "bytes": 3838435
     },
     {
       "brand": "itqan-studio",
       "category": "all",
       "href": "/brand/bundles/itqan-studio-brand-pack.zip",
       "count": 45,
-      "bytes": 5694802
+      "bytes": 5650991
     }
   ]
 }

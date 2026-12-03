@@ -107,9 +107,9 @@ function walk(dir, acc = []) {
 const HOME = process.env.HOME;
 const RULES = [
   // ── Itqan Studio ────────────────────────────────────────────────────
-  { dir: `${HOME}/Desktop/itqan-design/brand-assets/itqan`, brand: 'itqan-studio', category: 'logo' },
-  { dir: `${HOME}/Desktop/brand-kits/itqan-studio/stickers`, brand: 'itqan-studio', category: 'sticker' },
-  { dir: `${HOME}/Desktop/brand-kits/itqan-studio/signatures`, brand: 'itqan-studio', category: 'signature', skipDirs: ['_proof'] },
+  { dir: `${HOME}/Workspace/Projects/Internal/Itqan-Studio/itqan-design/brand-assets/itqan`, brand: 'itqan-studio', category: 'logo' },
+  { dir: `${HOME}/Workspace/Context/Brand/brand-kits/itqan-studio/stickers`, brand: 'itqan-studio', category: 'sticker' },
+  { dir: `${HOME}/Workspace/Context/Brand/brand-kits/itqan-studio/signatures`, brand: 'itqan-studio', category: 'signature', skipDirs: ['_proof'] },
   /*
    * Call backgrounds are deliberately NOT published. Ibrahim's decision
    * (2026-08-13): a branded video-call background is a personal choice, not a
