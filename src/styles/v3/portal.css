@@ -192,3 +192,13 @@
 .pt-motion { aspect-ratio: 16 / 9; max-height: 440px; width: 100%; position: relative; border: 1px solid var(--line); background: var(--ink); }
 .pt-motion .field { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; }
 .pt-motion .field .hint { inset-inline-start: 14px; bottom: 12px; }
+
+/* Wide windows, last in the file so it wins over the grid rules above (same specificity). Short sets
+   (five swatches, four cards, a handful of rules) would sit in the left part of the wider column with
+   empty tracks after them (auto-fill keeps those tracks); auto-fit folds the empty tracks away so the
+   set spans the row. The asset grids stay auto-fill: they hold many files and fill the row anyway. */
+@media (min-width: 1600px) {
+  .pt-cards { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .pt-swatches { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .pt-rules { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}

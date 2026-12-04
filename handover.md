@@ -1,6 +1,6 @@
 # Itqan Studio Website — Handover
 
-## 2026-12-04: the brand portal uses wide windows (branch fix/brand-portal-wide-screens, off main fb5ff38, NOT pushed)
+## 2026-12-04: the brand portal uses wide windows (branch fix/brand-portal-wide-screens, off main fb5ff38, LIVE 4 Dec)
 
 Ibrahim on 4 Dec: "none of my sites that you have built, none of them have full width". The main site was
 fixed in `fb5ff38`; the portal (`/brand` and its 20 sub-pages) still stopped its content at 1040 px, so at
@@ -13,6 +13,13 @@ fixed in `fb5ff38`; the portal (`/brand` and its 20 sub-pages) still stopped its
   measure of its own gets one: `.pt-log p` 72ch, and each copy block (`.pt-copy`) is capped as a whole at
   `72ch + 34px` so its label bar, Copy button and Arabic line stay with the text. Everything else already
   had a `ch` limit (`.ph .lead`, `.pt-sec > p`). Nothing changes under 1600 px.
+- Added by the home session after this session hit its usage limit: a second media query at the END of
+  `portal.css` (it must come after the base grid rules, same specificity) switches `.pt-cards`,
+  `.pt-swatches` and `.pt-rules` from `auto-fill` to `auto-fit` from 1600 px. At 3440 the five core
+  colours had filled a fifth of the row with empty tracks after them; now they span it. Asset grids keep
+  `auto-fill`. Rechecked: 348 unit tests, 16/16, 7/7, 53/53, build, radius-audit 0 FAIL on /brand,
+  /brand/colour, /brand/logo at 390, 1440, 1920, 3440; /brand at 1440 unchanged (1032 px).
+- Pushed to main and deployed by the home session on 4 Dec (his "take care of all repushing").
 
 ### Options weighed
 - **A. Grow the column, keep prose to its measure (chosen).** Smallest change, uses the whole window,
