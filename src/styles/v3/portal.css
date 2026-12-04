@@ -23,6 +23,18 @@
 .pt-side a[aria-current='page'] { color: var(--bone); background: var(--ink2); box-shadow: inset 2px 0 0 var(--rose); }
 .pt-main { min-width: 0; padding: clamp(28px, 5vw, 64px) clamp(16px, 5vw, 72px) 96px; }
 .pt-main > * { max-width: 1040px; }
+/* Wide windows (the same 1600 px line where site.css starts scaling the page): the column grows with
+   the window instead of stopping at 1040 px. Grids take more cells; running text keeps its measure
+   through the ch limits below, so a line of prose never gets longer. */
+@media (min-width: 1600px) {
+  .pt-main > * { max-width: none; }
+  /* The two blocks of prose that had no measure of their own and were held only by the column.
+     A copy block is capped as a whole (72ch of 16px text, 2 x 16px padding, 2 x 1px border) so its
+     label bar, Copy button and Arabic lines stay with the text. Declared after the rule above, same
+     specificity, so it wins. */
+  .pt-copy { max-width: calc(72ch + 34px); }
+  .pt-log p { max-width: 72ch; }
+}
 @media (max-width: 900px) {
   .pt-body { grid-template-columns: 1fr; }
   /* The toggle lives with the nav in the body grid, but sits in the top bar's corner. */

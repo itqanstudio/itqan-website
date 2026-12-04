@@ -1,6 +1,54 @@
 # Itqan Studio Website — Handover
 
-## 2026-12-04: dusk ends at Rose Deep (branch feat/dusk-rose-deep-2026-12-04, off main 22be402, NOT pushed)
+## 2026-12-04: the brand portal uses wide windows (branch fix/brand-portal-wide-screens, off main fb5ff38, NOT pushed)
+
+Ibrahim on 4 Dec: "none of my sites that you have built, none of them have full width". The main site was
+fixed in `fb5ff38`; the portal (`/brand` and its 20 sub-pages) still stopped its content at 1040 px, so at
+3440 x 1440 about two thirds of the window were empty. Work file:
+`agent-work/completed/20261203230826_brand_portal_wide_screens.md`.
+
+### What was done
+- `src/styles/v3/portal.css`, one media query after `.pt-main > *`: from 1600 px (the line where
+  `site.css` starts its `zoom` scale) the column has no cap, so grids take more cells. Prose that had no
+  measure of its own gets one: `.pt-log p` 72ch, and each copy block (`.pt-copy`) is capped as a whole at
+  `72ch + 34px` so its label bar, Copy button and Arabic line stay with the text. Everything else already
+  had a `ch` limit (`.ph .lead`, `.pt-sec > p`). Nothing changes under 1600 px.
+
+### Options weighed
+- **A. Grow the column, keep prose to its measure (chosen).** Smallest change, uses the whole window,
+  grids already fill by `auto-fill` or shares. Rule lines and wide bars span the window while text stays
+  short, which reads as a docs page with wide figures.
+- **B. Centre the 1040 px column.** One line, but the empty band only moves to both sides.
+- **C. A right-hand "on this page" rail.** Uses the space usefully, but it is a new feature (headings,
+  scroll spy, a third column) for a request about width.
+- **D. Cap at a share like `.wrap` (86%).** Still leaves a band beside a side nav that already takes the
+  left edge, and prose needs its own measure anyway.
+
+### Checks (4 Dec, production build on :3118, headless Chrome)
+- `/brand`, `/brand/colour`, `/brand/typography`, `/brand/assets` at 1440 x 900, 1920 x 1080, 3440 x 1440:
+  no sideways scroll; content 1032 px at 1440 (unchanged), 1430 px at 1920, **2787 px at 3440** (538 to
+  3325, 3% left on the right, the same margin as at 1440); side nav sticky and scrolls at each size.
+- All 21 portal routes at 1920 and 3440: no sideways scroll, longest line of running text 38.8 to 47.8em
+  (a first pass without the prose caps reached 98.7em on `/brand/updates` and 106.1em on `/brand/press`).
+- Pictures of assets, updates, colour, typography, logo, motion, pairings and the copy library looked right.
+- radius-audit on `/brand`, `/brand/colour`, `/brand/typography`, `/brand/assets`, `/brand/voice/library`,
+  `/brand/press` at 1440, 1920, 3440: 0 FAIL (the portal is square-cornered).
+- `tsc` clean; `npm test` 348 unit, 16/16 brand data, 7/7 prune, 53/53 routing; `npm run build` passes.
+
+### Review (code-reviewer): 0 CRITICAL, 0 HIGH, 2 MEDIUM, 4 LOW
+- Fixed: the copy block cap moved from the paragraph to the whole block (the Arabic line had right-aligned
+  inside a short paragraph that sat on the left of a full-width box, with Copy far away).
+- Looked at and left: `.pt-split` with two or three items gives wide stages, `.pt-motion` becomes wider
+  than 16:9 under its 440 px cap, `.pt-table` cells spread, `.pt-pn` cards are wide. All read fine in the
+  3440 pictures. A wide but short window (3440 x 900) has no zoom, so the column is about 3000 px wide;
+  text is still capped. Copy lines get shorter when a window crosses 1600 px (they were 62em below it).
+
+### Traps
+- Never start the :3118 preview while a build is still writing `.next` (or while another session builds in
+  this folder): the server then misses a page chunk and the page shows "Application error"
+  (ChunkLoadError). Restart the server after the build has finished.
+
+## 2026-12-04: dusk ends at Rose Deep (branch feat/dusk-rose-deep-2026-12-04, off main 22be402, LIVE since 4 Dec 2026 as main bbd6886)
 
 Ibrahim's call on 4 Dec: "End at Rose Deep". Dusk's last stop is Rose Deep #C2185B; orchid #9B3FA0 is retired.
 - `src/lib/v3/brand.ts` (DUSK_STOPS, DUSK_RGB, cellColor fallback), `src/data/brand-spec.ts` (Rose Deep is the
@@ -19,7 +67,7 @@ Ibrahim's call on 4 Dec: "End at Rose Deep". Dusk's last stop is Rose Deep #C218
 - Brand repo: commits e35226c and 87bd90e on `feat/kit-brand-refine-2026-12-03` (not pushed).
 - Pushing this branch to main deploys production: waits for his go.
 
-## 2026-12-04: wide screens and the Book buttons (branch fix/wide-screens-book-carry, worktree ../itqan-website-carry, on top of main bbd6886, NOT pushed)
+## 2026-12-04: wide screens and the Book buttons (branch fix/wide-screens-book-carry, worktree ../itqan-website-carry, LIVE since 4 Dec 2026 as main fb5ff38)
 
 Ibrahim on 4 Dec, on his 3440 px monitor: "it's not full width" and "when I click the buttons, there's
 nothing that is happening". Both were true on live (main `22be402`): the page sat in a 1240 px column,
@@ -69,9 +117,8 @@ Work file: `agent-work/completed/` (or `agent-work/`) `20261203213711_wide_scree
   maths under `zoom` was checked in Chrome only, not Safari or old Chrome; `carry.test.ts` pins the
   wiring by reading source text; a navigation cancelled mid-press can leave the name on a button until
   the next page reveal.
-- Seen, not changed: the brand portal (`/brand`) keeps its docs layout at 3440: a side column and a
-  left-aligned content column about 1160 px wide (scaled), empty to the right. It was not part of what
-  he asked for.
+- Seen, not changed then: the brand portal (`/brand`) kept its docs layout at 3440, empty to the right.
+  Done the same day on `fix/brand-portal-wide-screens` (section above).
 
 ### Rules and traps
 - A new viewport-height value in any v3 stylesheet must be written `calc(Nvh / var(--k, 1))`.
@@ -81,8 +128,8 @@ Work file: `agent-work/completed/` (or `agent-work/`) `20261203213711_wide_scree
 - Local /book shows "Booking is paused" because there is no CRM secret locally; that is expected.
 
 ### Left to do
-- Push needs Ibrahim's go (a push to main deploys production). Ship it after the CRM and shareefi.co
-  shared-availability changes, or on its own: it does not depend on them.
+- Nothing: pushed to main by the parent session on 4 Dec (Ibrahim: "I want you to take care of all
+  repushing"); live checked at 3440 (hero wrap 2,946 px, no sideways scroll, radius-audit 0 FAIL).
 
 ## 2026-12-03: redesign with the design kit (branch feat/kit-redesign-2026-12-03, LIVE since 4 Dec 2026 as main 22be402)
 
