@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { SiteDict, Stat } from '@/content/v3/types';
 import { caseCardId, caseCarryName } from '@/lib/v3/carry';
+import { parseCount } from '@/lib/v3/motion';
 import { STUDIO_EMAIL } from '@/lib/v3/seo';
 import { BookLink } from './BookLink';
 import { Lockup, Parts, Rich, Symbol, splitParts } from './brand';
@@ -17,7 +18,10 @@ export function Stats({ items, className }: { items: readonly Stat[]; className?
       {items.map((s) => (
         <div key={s.label}>
           <dt>{s.label}</dt>
-          <dd className={s.gradient ? 'g' : undefined}>{s.value}</dd>
+          {/* A plain figure may count up on the home page (ScrollMotion); the real value is always rendered. */}
+          <dd className={s.gradient ? 'g' : undefined} data-count={parseCount(s.value) ? s.value : undefined}>
+            {s.value}
+          </dd>
         </div>
       ))}
     </dl>
@@ -51,53 +55,56 @@ export function Work({ t }: Props) {
           <span className="lab">{s.inHouse.label}</span>
           <p>{s.inHouse.text}</p>
         </div>
-        {s.cases.map((c) => (
-          // The whole card is the link (the title's anchor is stretched over it), and its picture
-          // and title carry into the case page: each shares a name with its twin there.
-          <article key={c.slug} id={caseCardId(c.slug)} className="case" data-reveal>
-            <div className="im" style={{ viewTransitionName: caseCarryName(c.slug, 'image') }}>
-              <Image
-                src={c.image}
-                alt={c.imageAlt}
-                fill
-                sizes="(max-width: 900px) 100vw, 56vw"
-                style={{ objectPosition: c.imagePosition }}
-                priority={false}
-                loading="lazy"
-              />
-            </div>
-            <div className="bd">
-              <h3 lang="en" dir="ltr" style={{ justifySelf: 'start' }}>
-                {/* A plain link, not next/link: a full page load is what the browser can carry. */}
-                <a className="case-link" href={`${prefix}/work/${c.slug}`}>
-                  <span className="case-title" style={{ viewTransitionName: caseCarryName(c.slug, 'title') }}>
-                    {c.title}
-                  </span>
-                  {/* The button's words are part of the link's name, in the page's language, so
-                      "read the case" finds this link by voice and a screen reader says what it does. */}
-                  <span className="sr-only" lang={t.lang} dir={t.dir}>
-                    . {s.read}
-                  </span>
-                </a>
-              </h3>
-              <Parts value={c.kicker} className="client" />
-              <p>{c.body}</p>
-              <Stats items={c.stats} />
-              {c.quote && <Quote text={c.quote.text} by={c.quote.by} lang={t.lang} />}
-              <div className="btns">
-                {/* Looks like the button it was; the card's one link sits over it. */}
-                <span className="btn pri" aria-hidden="true">
-                  {s.read}
-                </span>
-                {c.external && (
-                  <a className="btn" href={c.external.href} target="_blank" rel="noopener noreferrer" lang="en">
-                    {c.external.label}
-                  </a>
-                )}
+        {/* The cards' own box: a stacked card (ScrollMotion, wide screens) sticks only inside it. */}
+        <div className="cases" id="cases">
+          {s.cases.map((c) => (
+            // The whole card is the link (the title's anchor is stretched over it), and its picture
+            // and title carry into the case page: each shares a name with its twin there.
+            <article key={c.slug} id={caseCardId(c.slug)} className="case" data-reveal>
+              <div className="im" style={{ viewTransitionName: caseCarryName(c.slug, 'image') }}>
+                <Image
+                  src={c.image}
+                  alt={c.imageAlt}
+                  fill
+                  sizes="(max-width: 900px) 100vw, 56vw"
+                  style={{ objectPosition: c.imagePosition }}
+                  priority={false}
+                  loading="lazy"
+                />
               </div>
-            </div>
-          </article>
-        ))}
+              <div className="bd">
+                <h3 lang="en" dir="ltr" style={{ justifySelf: 'start' }}>
+                  {/* A plain link, not next/link: a full page load is what the browser can carry. */}
+                  <a className="case-link" href={`${prefix}/work/${c.slug}`}>
+                    <span className="case-title" style={{ viewTransitionName: caseCarryName(c.slug, 'title') }}>
+                      {c.title}
+                    </span>
+                    {/* The button's words are part of the link's name, in the page's language, so
+                        "read the case" finds this link by voice and a screen reader says what it does. */}
+                    <span className="sr-only" lang={t.lang} dir={t.dir}>
+                      . {s.read}
+                    </span>
+                  </a>
+                </h3>
+                <Parts value={c.kicker} className="client" />
+                <p>{c.body}</p>
+                <Stats items={c.stats} />
+                {c.quote && <Quote text={c.quote.text} by={c.quote.by} lang={t.lang} />}
+                <div className="btns">
+                  {/* Looks like the button it was; the card's one link sits over it. */}
+                  <span className="btn pri" aria-hidden="true">
+                    {s.read}
+                  </span>
+                  {c.external && (
+                    <a className="btn" href={c.external.href} target="_blank" rel="noopener noreferrer" lang="en">
+                      {c.external.label}
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
         <ul className="also">
           <li className="lab">{s.alsoLabel}</li>
           {s.also.map((a) => (
@@ -126,7 +133,17 @@ export function Company({ t }: Props) {
               <Rich value={s.title} />
             </h2>
             <figure className="note">
-              <blockquote>{s.quote}</blockquote>
+              {/* One span per word, so ScrollMotion can light them in turn; the spaces stay plain text,
+                  so the quote reads and copies as one sentence. */}
+              <blockquote>
+                {/* Split on plain spaces only: a no-break space in the copy keeps its two words together. */}
+                {s.quote.trim().split(/[ \t\n]+/).map((w, i) => (
+                  <span key={i}>
+                    {i > 0 && ' '}
+                    <span className="w">{w}</span>
+                  </span>
+                ))}
+              </blockquote>
               <figcaption>{s.quoteBy}</figcaption>
             </figure>
             <div>

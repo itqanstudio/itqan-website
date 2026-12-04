@@ -124,6 +124,12 @@ nav.n .home { font-size: 26px; color: var(--bone); }
 nav.n .links { display: flex; gap: 22px; font-size: 14.5px; color: var(--mute); }
 nav.n .links a { text-decoration: none; transition: color 0.16s; }
 nav.n .links a:hover { color: var(--bone); }
+/* On the home page the link of the section being read is bone, with one rose module under it
+   (Nav sets .on and aria-current). The module grows from its own centre and shrinks back. */
+nav.n .links a { position: relative; }
+nav.n .links a.on { color: var(--bone); }
+nav.n .links a::after { content: ''; position: absolute; left: 50%; top: calc(100% + 8px); width: 4px; height: 4px; background: var(--rose); transform: translateX(-50%) scale(0); transition: transform 0.2s var(--spring); }
+nav.n .links a.on::after { transform: translateX(-50%) scale(1); }
 nav.n .sp { flex: 1; }
 .lang { font-size: 14px; border: 1px solid var(--line2); color: var(--bone); padding: 8px 12px; border-radius: 6px; text-decoration: none; }
 .lang:hover { border-color: var(--bone); }
@@ -160,6 +166,24 @@ nav.n .nav-cta { white-space: nowrap; flex-shrink: 0; }
 /* hero: the headline, one sentence and the actions; the facts and the "works with" row sit under them. */
 .hero { position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
 .hero::before { content: ''; position: absolute; inset: 0; background: var(--glow); pointer-events: none; }
+/* Under the field: a faint 48 px module grid, held to the field's side by a soft mask. It comes before
+   the hero's content in the page, so it paints beneath it. A band of light (the <i>) slides down it
+   on transform alone, so the compositor moves it without repainting the hero. No band under reduced motion. */
+.hero-grid {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: 0.6;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(50% 70% at 78% 42%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(50% 70% at 78% 42%, #000 0%, transparent 72%);
+}
+html[dir='rtl'] .hero-grid {
+  -webkit-mask-image: radial-gradient(50% 70% at 22% 42%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(50% 70% at 22% 42%, #000 0%, transparent 72%);
+}
+/* The band is the top fifth of a layer as tall as the hero; the layer travels from just above to just below. */
+.hero-grid i { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 0%, rgba(245, 241, 234, 0.06) 10%, transparent 20%); transform: translateY(-20%); animation: hero-scan 9s linear infinite; }
+@keyframes hero-scan { to { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { .hero-grid i { display: none; } }
 .hero .wrap { position: relative; }
 .hero .hero-main { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: clamp(24px, 4vw, 56px); align-items: center; padding-block: clamp(48px, 7vw, 96px) clamp(32px, 4vw, 48px); }
 @media (max-width: 900px) { .hero .hero-main { grid-template-columns: 1fr; } }
@@ -273,8 +297,14 @@ html[dir='rtl'] .runbox li.wait { box-shadow: inset -3px 0 0 var(--rose); }
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; list-style: none; padding: 0; }
 @media (max-width: 960px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
-.step { border-top: 2px solid var(--line2); padding-top: 20px; display: grid; gap: 10px; align-content: start; }
-.step.on { border-top-color: var(--rose); }
+.step { position: relative; border-top: 2px solid var(--line2); padding-top: 20px; display: grid; gap: 10px; align-content: start; }
+/* The rail: a rose line over each step that fills as the list is read (StepFields sets --fill per
+   step, 0 to 1, from the reading direction's start). Full without script and under reduced motion. */
+.step::before { content: ''; position: absolute; inset-inline: 0; top: -2px; height: 2px; background: var(--rose); transform: scaleX(var(--fill, 1)); transform-origin: left center; }
+html[dir='rtl'] .step::before { transform-origin: right center; }
+/* The step's field of modules: a square panel, drawn by StepFields. */
+.step .sf { position: relative; aspect-ratio: 4 / 3; max-height: 200px; width: 100%; background: var(--ink2); border: 1px solid var(--line); margin-bottom: 8px; }
+.step .sf canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .step .num { font-size: 14px; font-weight: 500; color: var(--rose); font-variant-numeric: tabular-nums; }
 .step h3 { font-size: 22px; letter-spacing: -0.03em; }
 .step p { color: var(--mute); font-size: 14.5px; }
@@ -303,6 +333,14 @@ html[dir='rtl'] .runbox li.wait { box-shadow: inset -3px 0 0 var(--rose); }
 .case .btns a { position: relative; z-index: 1; }
 .case:has(.case-link:hover) .btn.pri { background: var(--bone); border-color: var(--bone); }
 .case:has(.case-link:active) .btn.pri { transform: scale(0.97); }
+/* Wide screens: the cards stack as the list is read (ScrollMotion adds .stack and sets, per card,
+   where it sticks and how covered it is). The covered card steps back from its top edge and dims.
+   `scale` is its own property, so it never fights the reveal's transform. */
+.cases.stack > .case { position: sticky; top: var(--stick, 92px); scale: calc(1 - var(--cover, 0) * 0.06); transform-origin: 50% 0; }
+.cases.stack > .case::before { content: ''; position: absolute; inset: 0; z-index: 2; background: var(--ink); opacity: calc(var(--cover, 0) * 0.5); pointer-events: none; }
+/* A keyboard user who tabs into a covered card sees it: it comes to the front, full size, undimmed. */
+.cases.stack > .case:has(:focus-visible) { z-index: 3; scale: 1; }
+.cases.stack > .case:has(:focus-visible)::before { opacity: 0; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin: 0; }
 .stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -339,6 +377,8 @@ html[dir='rtl'] .runbox li.wait { box-shadow: inset -3px 0 0 var(--rose); }
 .portrait img { object-fit: cover; }
 .note { font-size: clamp(19px, 1.9vw, 24px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.35; }
 .note figcaption { margin-top: 12px; font-size: 14px; color: var(--mute); font-weight: 400; letter-spacing: 0; }
+/* Each word lights from dim to full as the note is read (ScrollMotion sets --p, 0 to 1). Full by default. */
+.note .w { opacity: calc(0.4 + 0.6 * var(--p, 1)); }
 .note blockquote::before { content: '\201C'; color: var(--rose); }
 .note blockquote::after { content: '\201D'; color: var(--rose); }
 html[lang='ar'] .note blockquote::before { content: '\00AB'; }

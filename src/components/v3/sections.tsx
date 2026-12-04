@@ -1,7 +1,9 @@
 import type { SiteDict } from '@/content/v3/types';
 import { isIconName } from '@/lib/v3/brand';
+import { FIELD_KINDS } from '@/lib/v3/motion';
 import { Parts, PixelIcon, Rich, splitParts } from './brand';
 import { PixelField } from './PixelField';
+import { StepFields } from './StepFields';
 import { AgentRun } from './AgentRun';
 import { BookLink } from './BookLink';
 import { VaultFigure } from './VaultFigure';
@@ -24,6 +26,10 @@ export function Hero({ t }: Props) {
   const h = t.hero;
   return (
     <section className="hero" aria-labelledby="hero-title">
+      {/* Decoration: the module grid and its passing band of light, under the content. */}
+      <div className="hero-grid" aria-hidden="true">
+        <i />
+      </div>
       <div className="wrap hero-main">
         <div className="txt">
           <h1 id="hero-title">
@@ -230,9 +236,13 @@ export function How({ t }: Props) {
     <section className="s" id="how" aria-labelledby="how-title">
       <div className="wrap">
         <Head id="how-title" title={s.title} />
-        <ol className="steps">
+        <ol className="steps" id="how-steps">
           {s.steps.map((st, i) => (
-            <li key={st.n} className={i === 0 ? 'step on' : 'step'} data-reveal>
+            <li key={st.n} className="step" data-reveal>
+              {/* Decoration: the step's own field of modules (StepFields draws it). */}
+              <div className="sf" aria-hidden="true">
+                <canvas data-field={FIELD_KINDS[i % FIELD_KINDS.length]} />
+              </div>
               <span className="num" aria-hidden="true">
                 {st.n}
               </span>
@@ -242,6 +252,7 @@ export function How({ t }: Props) {
             </li>
           ))}
         </ol>
+        <StepFields listId="how-steps" />
       </div>
     </section>
   );

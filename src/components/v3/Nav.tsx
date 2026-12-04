@@ -90,6 +90,41 @@ export function Nav({ t, lang }: NavProps) {
     setOpen(false);
   }, [pathname]);
 
+  /* On the home page the bar marks the section being read: the section that crosses a thin band
+     just above the middle of the window. A section with no link of its own (the hero, How) clears
+     the mark rather than leaving the last one lit. Other pages mark nothing. */
+  const [current, setCurrent] = useState<string | null>(null);
+  useEffect(() => {
+    setCurrent(null);
+    if (pathname !== home) return;
+    const linked = new Set(t.links.map((l) => l.href.split('#')[1]).filter(Boolean));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          const id = e.target.id;
+          setCurrent((prev) => {
+            if (e.isIntersecting) return linked.has(id) ? id : null;
+            return prev === id ? null : prev;
+          });
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    // The home page's sections may land a frame after the route changes: look again until they are there.
+    let raf = 0;
+    let tries = 0;
+    const watch = () => {
+      const sections = document.querySelectorAll<HTMLElement>('main section');
+      if (sections.length) sections.forEach((s) => io.observe(s));
+      else if ((tries += 1) < 30) raf = requestAnimationFrame(watch);
+    };
+    watch();
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+    };
+  }, [pathname, home, t.links]);
+
   /* The sheet grows out of the Menu button and closes back into it (carry rule 4); its own close
      button sits where the Menu button is. It is dragged up to dismiss: it follows the finger, and
      the release velocity decides, so a fast short flick closes it like a long slow pull. */
@@ -108,11 +143,14 @@ export function Nav({ t, lang }: NavProps) {
             <Lockup gid={`nav-sym-${lang}`} lang={lang} />
           </Link>
           <div className="links">
-            {t.links.map((l) => (
-              <a key={l.href} href={l.href}>
-                {l.label}
-              </a>
-            ))}
+            {t.links.map((l) => {
+              const on = current !== null && l.href.split('#')[1] === current;
+              return (
+                <a key={l.href} href={l.href} className={on ? 'on' : undefined} aria-current={on ? 'location' : undefined}>
+                  {l.label}
+                </a>
+              );
+            })}
           </div>
           <span className="sp" />
           <a className="lang" href={other} lang={lang === 'en' ? 'ar' : 'en'} hrefLang={lang === 'en' ? 'ar' : 'en'} aria-label={t.switchLabel}>

@@ -1,5 +1,88 @@
 # Itqan Studio Website — Handover
 
+## 2026-12-04: motion ideas from tangents.ventures (branch feat/motion-from-tangents-2026-12-04, off main f020674, NOT pushed)
+
+Ibrahim on 4 Dec: "Replicate ideas from this website [tangents.ventures] especially the animations and the cool
+motion graphics and the scrolling and the motions on orbs and stuff and apply in Itqan website". Studied the
+site in headless Chrome (study copies of its public JS and CSS stay in the session scratchpad, nothing copied);
+rebuilt the ideas in Itqan's own pixel language with no new copy and no new sections. Work file:
+`agent-work/20261204175930_motion_from_tangents.md` (moves to `completed/` on commit).
+
+### What was done (home page only)
+- **How: four fields of square modules** (`StepFields.tsx`, one client controller, one frame loop for all
+  four canvases): Briefing a drifting cloud, AI Map a 7 x 7 grid with a slow wave, Pilot the Itqan symbol in
+  its dusk colours, Run three rings turning at their own speeds. Each field has exactly one rose module (the
+  symbol's dot). They gather 180 ms apart when the list comes into view, the pointer parts them with its
+  own speed (springs 170/18, like the hero) and draws rose lines to the modules it is near. Off screen
+  nothing is drawn. The canvases are `aria-hidden`; the step text carries the meaning.
+- **How: a rail over each step** fills with scroll, from the reading direction's start (right in Arabic).
+  Replaces the static `.step.on` (removed).
+- **Work: the case cards stack** on screens over 900 px (`ScrollMotion.tsx`): each card sticks 24 px under
+  the nav (14 px lower per card), the next slides over, and the covered one steps back (`scale`, up to 6%,
+  from its top edge) and dims. A card taller than the window sticks higher so its foot is read first.
+  The cards now sit in their own box, `<div class="cases" id="cases">`, so the stack ends with them.
+- **Company: the founder's note lights word by word** as it is read (each word a plain `<span class="w">`,
+  spaces stay text, so it reads and copies as one sentence).
+- **Case figures count up** once, ease-out over 1.4 s, only plain numbers (`parseCount`: "56", "575";
+  never "1st" or "الأول"), only figures still below the window at load. The server always renders the real
+  value (`data-count` on the `dd`).
+- **Nav marks the section being read** on `/` and `/ar`: the link turns bone with one 4 px rose module under
+  it, `aria-current="location"`. Sections without a link (hero, How, FAQ) clear the mark.
+- **Hero: a faint 48 px module grid** behind the field, masked to the field's side, with a slow band of light
+  passing down it (9 s). CSS only.
+- All the numbers live in `src/lib/v3/motion.ts` (pure, 21 tests in `motion.test.ts`).
+
+### Options weighed
+- **A. Six moves on the existing sections (chosen).** Keeps brand v3, layout and copy; each move can be
+  removed on its own.
+- **B. Rebuild the home page in Tangents' layout** (live feed hero, service cards with demos). Imitates
+  another company's site and needs copy Ibrahim has not written. Rejected.
+- **C. Only the How fields.** Smallest, but misses the scroll moves he asked for.
+- Catalogue: componentry's `sticky-scroll-cards` and `kinetic-text-reveal` are Tailwind and shadcn; this
+  site is plain CSS, so the moves are hand-written canvas, CSS and small scroll code, with no new dependency. Hallmark is not run on an existing design
+  unless he names it; 21st needs `API_KEY_21ST` (not set); Astryx and Hairline do not fit.
+
+### Checks (4 Dec)
+- `npm test`: 369 unit tests in 26 files, 16/16, 7/7, 53/53. `tsc` clean. `npm run build` green.
+  `next lint` is not set up in this repo (it asks to configure ESLint), so there is no lint step.
+- Headless Chrome on dev and on the production build (:3118): pictures of each move at 1440, 390 and 2560
+  (page zoom 1.6: the first card sticks exactly 24 px under the nav), English and Arabic, and reduced motion
+  (fields drawn gathered and still, every rail full, no stack, real figures, no word dimming).
+- Carry check (`web.mjs`, production build): card to case page and back by link and by the browser's Back,
+  same place, at 1440 and 390, English and Arabic; reduced motion cuts as designed.
+- radius-audit on `/` and `/ar` at 390 and 1440: 0 failing, 0 notes (3 pills checked each).
+
+### Review (code-reviewer): 0 CRITICAL, 0 HIGH, 6 MEDIUM, 10 LOW, all fixed except the Safari zoom check
+- Turning reduced motion off mid-visit made the fields dip to faint for 600 ms: they now count as gathered.
+- A tall step list (short landscape phone) might never reach a 20% threshold: each field now gathers when
+  it is itself 40% in view (checked at 844 x 390: all four gather).
+- The hero grid painted over the headline and repainted the whole hero every frame: it is now its own
+  element placed before the content (`.hero-grid`), and the band moves on `transform` only.
+- Tabbing into a covered case card hid the focus: a focused card comes to the front, full size, undimmed.
+- Scroll frames now read before they write, skip the stack and the note while they are a window away,
+  and write a property only when it changes; sticky lines are measured on resize and by a ResizeObserver
+  on the cards (late fonts), not every frame.
+- LOW: counted figures are remembered across a settings toggle; dim words never go below 0.4; the quote
+  splits on plain spaces only (a no-break space keeps its words together); the nav looks for the sections
+  again for up to 30 frames; a gathered symbol at rest is not redrawn; rails keep the server's full state
+  when the list is already on screen at load; no rail work under reduced motion.
+- Checked after the fixes: pointer under page zoom 1.6 (lines meet at the pointer), stack at 1.6, all tests,
+  build, carry check, radius-audit. Not checked: Safari (no Safari here).
+
+### Traps
+- The harness's `web.mjs` builds its shot path from `import.meta.url` and breaks on the space in
+  "Application Support". Run it through a link with no spaces:
+  `node --preserve-symlinks --preserve-symlinks-main <link>/web.mjs`.
+- Check view transitions on a production build only (dev loses the opt-in after the first navigation).
+- Under the page zoom from 1600 px, `offsetHeight` is unzoomed and `getBoundingClientRect` is zoomed:
+  `ScrollMotion` multiplies by the zoom to compare them and divides to write `--stick` back.
+
+### Left / follow-ups
+- Push and deploy wait for Ibrahim's word (a push to main deploys production).
+- Seen, not changed: at 390 px a direct visit to `/#case-millow` lands with the card partly above the top
+  (live main: -76 px; this branch: -94 px, because the page is taller). The anchor jumps before content
+  above it settles.
+
 ## 2026-12-04: the brand portal uses wide windows (branch fix/brand-portal-wide-screens, off main fb5ff38, LIVE 4 Dec)
 
 Ibrahim on 4 Dec: "none of my sites that you have built, none of them have full width". The main site was
